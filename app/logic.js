@@ -84,23 +84,47 @@ var MZ = (function () {
   function summary(d, nowMs) {
     var pots = d.pots || [];
     var fr = freshness(d, nowMs);
-    if (!pots.length) return { state: "empty", label: "鉢が未登録です", face: "smile", color: "warn",
-      msg: "育てる野菜と播種日を登録すると、水やりが始まります。", act: "register", fresh: fr, issues: [] };
-    if (fr.level === "none") return { state: "offline", label: "連絡がありません", face: "sleep", color: "warn",
-      msg: "装置からの記録がまだ1件も届いていません。", act: "装置の電源を入れて、Wi-Fiにつながるまで10〜15分お待ちください。", fresh: fr, issues: [] };
+    var base = { fresh: fr, issues: [], msg2: "" };
+    function out(o) { for (var k in base) if (!(k in o)) o[k] = base[k]; return o; }
+    if (!pots.length) return out({ state: "empty", label: "鉢が未登録です", face: "smile", color: "warn",
+      msg: "育てる野菜と種まきの日を登録すると、水やりが始まります。", act: "register" });
+    if (fr.level === "none") return out({ state: "offline", label: "連絡がありません", face: "sleep", color: "warn",
+      msg: "装置からの記録がまだ1件も届いていません。", act: "装置の電源を入れて、Wi-Fiにつながるまで10〜15分お待ちください。" });
+
+    // 困りごとを急ぐ順に並べる（赤 → 黄 → 開始ライン以下）。1つ目を見出しの一言に、2つ目をその下の1行に出す
     var issues = [];
     pots.forEach(function (p) { potIssues(p).forEach(function (x) { x.pot = p.pot; issues.push(x); }); });
-    var crit = issues.filter(function (x) { return x.c === "crit"; });
-    if (fr.level === "offline") return { state: "offline", label: "連絡がありません", face: "sleep", color: "crit",
-      msg: "最後の記録は" + relTime(fr.last, nowMs) + "です。", act: "装置の電源とWi-Fiを確かめてください。", fresh: fr, issues: issues };
-    if (crit.length) return { state: "check", label: "要確認", face: "dizzy", color: "crit", msg: crit[0].say + "。", act: crit[0].act, fresh: fr, issues: issues };
-    if (issues.length) return { state: "check", label: "要確認", face: "dizzy", color: "warn", msg: issues[0].say + "。", act: issues[0].act, fresh: fr, issues: issues };
+    issues.sort(function (a, b) { return (a.c === "crit" ? 0 : 1) - (b.c === "crit" ? 0 : 1); });
     var low = null;
     pots.forEach(function (p) { var h = headroom(p); if (h !== null && h <= SOON_MARGIN && (low === null || h < low.h)) low = { p: p, h: h }; });
-    if (low) return { state: "soon", label: "そろそろ水やり", face: "worried", color: "warn",
+    var waterEmpty = issues.some(function (x) { return x.key === "water"; });
+    var lowLine = low ? (low.h <= 0
+      ? "土の水分が開始ラインを下回っています（" + Math.round(low.p.latest.soil_pct) + "%）。" + (waterEmpty ? "水を足すと、" + nextWindowText(nowMs) + "水やりします。" : "")
+      : "開始ラインまで あと" + low.h + "%です。") : "";
+    var lines = issues.map(function (x) { return x.say + "。"; });
+    if (lowLine) lines.push(lowLine);
+    base.issues = issues;
+    var past = "最後の記録では、";
+
+    if (fr.level === "offline") return out({ state: "offline", label: "連絡がありません", face: "sleep", color: "crit",
+      msg: "最後の連絡から" + ageText(fr.ageMin) + "経っています。今の土の状態は分かりません。", msg2: lines.length ? past + lines[0] : "",
+      act: "装置の電源とWi-Fiを確かめてください。" });
+    if (fr.level === "stale") return out({ state: "stale", label: "データが古いです", face: "sleep", color: "warn",
+      msg: "最後の連絡から" + ageText(fr.ageMin) + "経っています。今の土の状態は分かりません。", msg2: lines.length ? past + lines[0] : "",
+      act: "装置は10〜15分ごとに記録を送ります。しばらく待っても戻らないときは、装置の電源とWi-Fiを確かめてください。" });
+    if (issues.length) return out({ state: "check", label: "要確認", face: "dizzy", color: issues[0].c === "crit" ? "crit" : "warn",
+      msg: lines[0], msg2: lines[1] || "", act: issues[0].act });
+    if (low) return out({ state: "soon", label: "そろそろ水やり", face: "worried", color: "warn",
       msg: low.h <= 0 ? "土が開始ラインを下回りました。" : "開始ラインまで あと" + low.h + "%です。",
-      act: nextWindowText(nowMs) + "、自動で水をやります。何もしなくて大丈夫です。", fresh: fr, issues: issues };
-    return { state: "ok", label: "順調", face: "smile", color: "ok", msg: "土の水分は足りています。", act: "", fresh: fr, issues: issues };
+      act: nextWindowText(nowMs) + "、自動で水をやります。何もしなくて大丈夫です。" });
+    return out({ state: "ok", label: "順調", face: "smile", color: "ok", msg: "土の水分は足りています。", act: "" });
+  }
+
+  /** 経過時間を「50分」「5時間」「2日」で */
+  function ageText(min) {
+    if (min < 60) return min + "分";
+    if (min < 24 * 60) return Math.floor(min / 60) + "時間";
+    return Math.floor(min / 1440) + "日";
   }
 
   /** 日本時間の「時」 */
@@ -160,14 +184,14 @@ var MZ = (function () {
     return out;
   }
 
-  /** 播種から何日目か（日本時間の日付で数える） */
+  /** 種まきから何日目か（日本時間の日付で数える。種まきの日を1日目とする） */
   function dayOf(p, nowMs) {
-    return Math.max(0, Math.floor((nowMs - new Date(p.planting_date + "T00:00:00+09:00").getTime()) / DAY));
+    return Math.max(0, Math.floor((nowMs - new Date(p.planting_date + "T00:00:00+09:00").getTime()) / DAY)) + 1;
   }
 
   return { CROPS: CROPS, STALE_MIN: STALE_MIN, WINDOWS: WINDOWS, cropOf: cropOf, triggerOf: triggerOf, relTime: relTime,
            lastReceived: lastReceived, freshness: freshness, potIssues: potIssues, headroom: headroom, summary: summary,
-           nextWindowText: nextWindowText, windowsText: windowsText, dailyUse: dailyUse, tankInfo: tankInfo,
+           nextWindowText: nextWindowText, ageText: ageText, windowsText: windowsText, dailyUse: dailyUse, tankInfo: tankInfo,
            historyWithSoil: historyWithSoil, dayOf: dayOf };
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = MZ;

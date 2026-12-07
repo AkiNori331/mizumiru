@@ -21,4 +21,4 @@ out=out.replace('<link rel="stylesheet" href="style.css">','<style>\n'+css+extra
 out=out.replace('<header class="top">',switch+'\n<header class="top">')
 a=out.index('<script src="config.js"></script>'); b=out.index('<script type="module" src="push.js"></script>\n')+len('<script type="module" src="push.js"></script>\n')
 out=out[:a]+sc+out[b:]
-open('/tmp/mizumiru_design_preview.html','w').write(out); print(len(out))
+open('/home/user/design/index.html','w').write(out); print(len(out))

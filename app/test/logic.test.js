@@ -47,10 +47,19 @@ test('summary: 順調 / そろそろ / 要確認（黄・赤）/ 連絡なし / 
   s = MZ.summary(data([]), NOW);
   assert.deepStrictEqual([s.state, s.act], ['empty', 'register']);
 });
-test('summary: 古いデータでも状態は出し、fresh に段階が入る', () => {
-  const s = MZ.summary(data([pot(L({ ts: ago(50) }))]), NOW);
-  assert.strictEqual(s.state, 'ok');
-  assert.strictEqual(s.fresh.level, 'stale');
+test('summary: 古いデータは「順調」にしない。今の状態は分からないと書き、問題は「最後の記録では」で2行目に', () => {
+  let s = MZ.summary(data([pot(L({ ts: ago(50) }))]), NOW);
+  assert.deepStrictEqual([s.state, s.label, s.fresh.level], ['stale', 'データが古いです', 'stale']);
+  assert.strictEqual(s.msg, '最後の連絡から50分経っています。今の土の状態は分かりません。');
+  s = MZ.summary(data([pot(L({ ts: ago(50), water_ok: false }))]), NOW);
+  assert.ok(/^最後の記録では、タンクの水がありません/.test(s.msg2));
+  s = MZ.summary(data([pot(L({ ts: ago(300) }))]), NOW);
+  assert.strictEqual(s.msg, '最後の連絡から5時間経っています。今の土の状態は分かりません。');
+});
+test('summary: 問題が2つ（水切れ＋開始ライン以下）は、急ぐ方を1行目、もう1つを2行目に', () => {
+  const s = MZ.summary(data([pot(L({ water_ok: false, soil_pct: 65 }))]), NOW);
+  assert.strictEqual(s.msg, 'タンクの水がありません。');
+  assert.ok(/開始ラインを下回っています（65%）/.test(s.msg2) && /水を足すと/.test(s.msg2));
 });
 test('nextWindowText: 時間帯の前・中・後', () => {
   const at = (hm) => Date.parse('2026-12-07T' + hm + ':00+09:00');
@@ -83,6 +92,6 @@ test('historyWithSoil: 前後の水分をひもづける', () => {
 test('headroom と dayOf', () => {
   assert.strictEqual(MZ.headroom(pot(L({ soil_pct: 81.6 }))), 12);
   assert.strictEqual(MZ.headroom(pot(null)), null);
-  assert.strictEqual(MZ.dayOf(pot(null), NOW), 19);
+  assert.strictEqual(MZ.dayOf(pot(null), NOW), 20);   // 種まきの日 = 1日目
 });
 console.log('\n' + n + ' 件すべて通過');

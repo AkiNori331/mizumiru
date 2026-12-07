@@ -24,8 +24,8 @@
   const md = (s) => { const m = /^\d{4}-(\d{2})-(\d{2})/.exec(s || ""); return m ? (+m[1]) + "/" + (+m[2]) : ""; };
 
   const METHODS = {
-    proposed: { label: "野菜に合わせて自動", tag: "おすすめ", desc: "野菜と生育の段階から、水の量とタイミングを自動で決めます。" },
-    constant: { label: "毎回同じ量", tag: "詳細モード", desc: "開始ライン（10〜90%）と1回の量（10〜150mL）を自分で決めます。" }
+    proposed: { label: "野菜に合わせて自動", tag: "おすすめ", desc: "野菜と生育の段階から、水の量とタイミングを装置が自動で決めて水をやります。" },
+    constant: { label: "毎回同じ量", tag: "詳細モード", desc: "開始ライン（10〜90%）と1回の量（10〜150mL）を自分で決めます。水やりは装置が自動で行います。" }
   };
   const DEF_ML = 100, DEF_TRIG = 40;
   const LIMITS = "1回 150mL・1日 400mL・ポンプは1回30秒まで";
@@ -262,30 +262,35 @@
     const fr = s.fresh || {};
     const seen = fr.last ? "最後の記録：" + MZ.relTime(fr.last, now()) + "（" + fmt(fr.last) + "）" : "最後の記録：まだ届いていません";
     let h = '<section class="card summary ' + s.color + (fr.level === "stale" ? " stale" : "") + '" aria-label="いまの状態">' + mascot(s.face) +
-      '<div><div class="label">' + esc(s.label) + '</div><div class="msg">' + esc(s.msg) + "</div></div>";
-    if (fr.level === "stale") h += '<div class="stalebar">古いデータです（' + esc(MZ.relTime(fr.last, now())) + "の記録）。装置から新しい記録が届くと戻ります。</div>";
+      '<div><div class="label">' + esc(s.label) + '</div><div class="msg">' + esc(s.msg) + "</div>" +
+      (s.msg2 ? '<div class="msg msg2">' + esc(s.msg2) + "</div>" : "") + "</div>";
     if (s.act && s.act !== "register") h += '<div class="act">' + esc(s.act) + "</div>";
     h += '<div class="seen">' + esc(seen) + "</div>";
-    if (s.issues && s.issues.length > 1) {
-      h += '<ul class="issues" style="grid-column:1/-1">' + s.issues.slice(1).map((x) => '<li class="' + x.c + '"><b>' + esc(x.say) + "</b>" + esc(x.act) + "</li>").join("") + "</ul>";
+    if (s.issues && s.issues.length > 2) {   // 3つ目からは一覧で
+      h += '<ul class="issues" style="grid-column:1/-1">' + s.issues.slice(2).map((x) => '<li class="' + x.c + '"><b>' + esc(x.say) + "</b>" + esc(x.act) + "</li>").join("") + "</ul>";
     }
     return h + "</section>";
   }
+  /** 最後の連絡から時間がたっているとき、値は「いま」ではなく「最後の記録」の話として出す */
+  const isPast = (d) => ["stale", "offline"].includes(MZ.freshness(d, now()).level);
+  const soilLabel = (d) => isPast(d) ? "最後の記録では 土の水分" : "土の水分";
+  const oneSensor = (l) => l && (l.soil_state === "ONLY1" || l.soil_state === "ONLY2" || l.soil_state === "SINGLE");
+  const oneSensorNote = (l) => oneSensor(l) ? '<div class="note warn small" style="margin-top:6px">残り1本のセンサーで測っています</div>' : "";
   function potCardHtml(d, p, demo) {
     const l = p.latest || {}, trig = Math.round(MZ.triggerOf(p)), room = MZ.headroom(p), day = MZ.dayOf(p, now());
     const pct = typeof l.soil_pct === "number" ? Math.round(l.soil_pct) : null;
     const line = window.SWTasks ? SWTasks.line(planOf(p)) : "";
     let roomTxt = "まだ記録がありません", roomCls = "";
     if (room !== null) {
-      if (room <= 0) { roomTxt = "開始ラインを下回っています。" + MZ.nextWindowText(now()) + "、水をやります"; roomCls = "warn"; }
+      if (room <= 0) { roomTxt = "開始ラインを下回っています。" + (l.water_ok === false ? "タンクに水を足すと、" + MZ.nextWindowText(now()) + "水をやります" : MZ.nextWindowText(now()) + "、水をやります"); roomCls = "warn"; }
       else { roomTxt = "開始ラインまで あと " + room + "%"; roomCls = room <= 5 ? "warn" : ""; }
     }
     const tag = demo ? "div" : "button";
     return "<" + tag + (demo ? "" : ' type="button" data-pot="' + p.pot + '"') + ' class="card potcard" aria-label="' + esc(title(p)) + 'の詳しい様子">' +
       '<div class="row1"><span class="dot ' + esc(p.crop) + '"></span><span class="name">' + esc(title(p)) + '</span><span class="day">鉢' + p.pot + "・" + day + "日目</span></div>" +
-      '<div class="sub" style="margin-top:4px">土の水分</div>' +
+      '<div class="sub" style="margin-top:4px">' + esc(soilLabel(d)) + "</div>" +
       '<div style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap"><div class="big">' + (pct === null ? "–" : pct) + "<small>%</small></div>" +
-      '<div class="room ' + roomCls + '" style="padding-bottom:6px">' + esc(roomTxt) + "</div></div>" +
+      '<div class="room ' + roomCls + '" style="padding-bottom:6px">' + esc(roomTxt) + "</div></div>" + oneSensorNote(l) +
       '<div class="bar" role="img" aria-label="土の水分 ' + (pct === null ? "不明" : pct + "%") + "、開始ライン " + trig + '%"><i style="width:' + (pct || 0) + '%"></i><span class="line" style="left:calc(' + trig + '% - 1px)"></span></div>' +
       '<div class="bar-cap"><span>0%</span><span>▲ 開始ライン ' + trig + "%</span><span>100%</span></div>" +
       (line ? '<div class="tline">' + esc(line) + "</div>" : "") +
@@ -296,13 +301,13 @@
     const tag = t.empty ? '<span class="tag crit">空です</span>' : t.level === "crit" ? '<span class="tag crit">残りわずか</span>' :
       t.level === "warn" ? '<span class="tag warn">少なめ</span>' : t.level === "ok" ? '<span class="tag water">十分</span>' : '<span class="tag warn">残量は未登録</span>';
     let main, cap;
-    if (t.empty) { main = "水がありません"; cap = "フロートスイッチが「水なし」を検知しています。水を足してから「水を足した」を押してください。"; }
+    if (t.empty) { main = "残り 0 mL（0%）"; cap = "フロートスイッチが「水なし」を検知しています。水を足してから「水を足した」を押してください。"; }
     else if (!t.known) { main = "残りは分かりません"; cap = "水を満タンにしたら「水を足した」を押してください。そこから使った量を引いて残りを計算します。"; }
     else {
-      main = "残り 約" + comma(t.remain_ml) + " mL";
+      main = "残り 約" + comma(t.remain_ml) + " mL（" + t.remain_pct + "%）";
       cap = "容量 " + comma(t.cap_ml) + "mL・最後に足したのは " + fmt(t.refill_at) + "（推定）";
     }
-    const days = t.empty ? "" : (t.days !== null ? '<div class="room" style="color:var(--water)">あと約 ' + t.days + " 日分</div>" +
+    const days = t.empty ? '<div class="room" style="color:var(--crit)">あと 0 日分</div>' : (t.days !== null ? '<div class="room" style="color:var(--water)">あと約 ' + t.days + " 日分</div>" +
       '<div class="sub small">最近の使用量 1日あたり約' + comma(t.daily_ml) + "mL から計算</div>" : (t.known ? '<div class="sub small">最近の水やりの記録がないので、あと何日分かはまだ出せません</div>' : ""));
     return '<section class="card" aria-label="水タンク"><div class="hd"><b>水タンク</b><span class="r">' + tag + "</span></div>" +
       '<div style="font-size:26px;font-weight:800">' + esc(main) + "</div>" + days +
@@ -314,27 +319,31 @@
     const ml = (d.pots || []).reduce((a, p) => a + (p.today_ml || 0), 0);
     const temps = (d.pots || []).map((p) => p.latest && p.latest.temp_c).filter((x) => typeof x === "number");
     const below = (d.pots || []).some((p) => { const r = MZ.headroom(p); return r !== null && r <= 0; });
-    const nextTxt = below ? MZ.nextWindowText(now()) : "土が開始ラインを下回ったら、" + MZ.nextWindowText(now());
+    const empty = (d.pots || []).some((p) => p.latest && p.latest.water_ok === false);
+    const nextTxt = empty ? "タンクが空なので止まっています（水を足すと再開）" : below ? MZ.nextWindowText(now()) : "土が開始ラインを下回ったら、" + MZ.nextWindowText(now());
     return '<section class="card" aria-label="今日のこと"><div class="hd"><b>今日のこと</b></div><div class="tiles">' +
       tile("今日あげた水", comma(ml) + " mL", ml ? "" : "今日はまだ水やりしていません") +
-      tile("気温", temps.length ? temps[0].toFixed(1) + " ℃" : "–", temps.length ? "" : "まだデータがありません") +
+      tile(isPast(d) ? "最後の記録では 気温" : "気温", temps.length ? temps[0].toFixed(1) + " ℃" : "–", temps.length ? "" : "まだデータがありません") +
       tile("水やりの時間帯", MZ.windowsText(), "", true) +
       tile("次の水やり", nextTxt, "", true) + "</div></section>";
   }
   function tile(l, v, why, wide) {
     return '<div class="tile' + (wide ? " wide" : "") + '"><span class="l">' + esc(l) + '</span><span class="v"' + (String(v).length > 12 ? ' style="font-size:18px"' : "") + ">" + esc(v) + "</span>" + (why ? '<span class="why">' + esc(why) + "</span>" : "") + "</div>";
   }
-  function sensorText(l) {
-    const m = { BOTH: "2本とも正常", ONLY1: "2本目が異常（1本目で判断中）", ONLY2: "1本目が異常（2本目で判断中）", SINGLE: "1本で判断", NONE: "使えるセンサーなし" };
+  function sensorText(l, past) {
+    const m = past
+      ? { BOTH: "センサー2本とも正常でした", ONLY1: "2本目が異常でした（1本目で判断）", ONLY2: "1本目が異常でした（2本目で判断）", SINGLE: "1本で判断していました", NONE: "使えるセンサーがありませんでした" }
+      : { BOTH: "2本とも正常", ONLY1: "2本目が異常（1本目で判断中）", ONLY2: "1本目が異常（2本目で判断中）", SINGLE: "1本で判断", NONE: "使えるセンサーなし" };
     if (!l || !l.soil_state) return "–";
-    return (m[l.soil_state] || l.soil_state) + (l.soil_diff ? "・2本の差が大きい" : "");
+    const t = (m[l.soil_state] || l.soil_state) + (l.soil_diff ? "・2本の差が大きい" : "");
+    return past ? "最後の連絡では、" + t + "。" : t;
   }
   function deviceHtml(d, s) {
     const fr = s.fresh, p = (d.pots || [])[0], l = p && p.latest;
     const st = fr.level === "fresh" ? '<span class="tag ok">つながっています</span>' : fr.level === "stale" ? '<span class="tag warn">記録が遅れています</span>' : '<span class="tag crit">連絡がありません</span>';
     return '<section class="card" aria-label="装置"><div class="hd"><b>装置</b><span class="r">' + st + "</span></div>" +
       '<div class="rows"><div><span class="l">最後の連絡</span><span class="v">' + (fr.last ? esc(MZ.relTime(fr.last, now())) + "<br><small>" + esc(fmt(fr.last)) + "</small>" : "まだありません") + "</span></div>" +
-      '<div><span class="l">土のセンサー</span><span class="v">' + esc(sensorText(l)) + "</span></div>" +
+      '<div><span class="l">土のセンサー</span><span class="v">' + esc(sensorText(l, isPast(d))) + "</span></div>" +
       '<div><span class="l">水やり</span><span class="v">自動のみです</span></div></div>' +
       (fr.level === "offline" || fr.level === "none" ? '<div class="note warn" style="margin-top:10px">装置の電源とWi-Fiを確かめてください。装置は10〜15分ごとに記録を送ります。</div>' : "") +
       "</section>";
@@ -349,17 +358,17 @@
     const iss = MZ.potIssues(p);
     const room = MZ.headroom(p);
     const tagH = iss.length ? '<span class="tag ' + iss[0].c + '">' + esc(iss[0].say) + "</span>" : room !== null && room <= 5 ? '<span class="tag warn">そろそろ水やり</span>' : l.ts ? '<span class="tag ok">順調</span>' : '<span class="tag warn">記録待ち</span>';
-    const nodata = "まだデータがありません";
+    const nodata = "まだデータがありません", past = isPast(d);
     return '<div class="backrow"><button type="button" class="back" data-go="home" aria-label="ホームにもどる">' + ICO.back + "</button>" +
       '<div><h2>' + esc(title(p)) + '</h2><div class="sub">鉢' + p.pot + "・" + esc(mlabel(p)) + "・種まきから" + day + "日目</div></div></div>" +
-      '<section class="card"><div style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap"><div class="big">' + (typeof l.soil_pct === "number" ? Math.round(l.soil_pct) : "–") + "<small>%</small></div>" + tagH + "</div>" +
+      '<section class="card"><div class="sub">' + esc(soilLabel(d)) + '</div><div style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap"><div class="big">' + (typeof l.soil_pct === "number" ? Math.round(l.soil_pct) : "–") + "<small>%</small></div>" + tagH + "</div>" + oneSensorNote(l) +
       '<h3 style="margin-top:10px">土の湿り（直近3日）</h3><div class="sub small">青い線＝土の水分（センサー2本の平均）、点線＝開始ライン、しずく＝水やり</div><div id="potChart" data-chart="pot"></div></section>' +
       '<div class="tiles">' +
       tile("今日あげた水", comma(p.today_ml || 0) + " mL", p.today_ml ? "" : "今日はまだです") +
       tile("最後の水やり", lw ? fmt(lw.ts) : "–", lw ? Math.round(lw.ml) + " mL" : "記録の期間にありません") +
-      tile("気温", typeof l.temp_c === "number" ? l.temp_c.toFixed(1) + " ℃" : "–", typeof l.temp_c === "number" ? "" : nodata) +
+      tile(past ? "最後の記録では 気温" : "気温", typeof l.temp_c === "number" ? l.temp_c.toFixed(1) + " ℃" : "–", typeof l.temp_c === "number" ? "" : nodata) +
       tile("開始ライン", Math.round(MZ.triggerOf(p)) + " %", p.mode === "constant" ? "自分で決めた値" : "野菜に合わせて自動") +
-      tile("土のセンサー", sensorText(l), l.soil_state ? "" : nodata, true) + "</div>" +
+      tile("土のセンサー", sensorText(l, past), l.soil_state ? "" : nodata, true) + "</div>" +
       (iss.length ? '<ul class="issues">' + iss.map((x) => '<li class="' + x.c + '"><b>' + esc(x.say) + "</b>" + esc(x.act) + "</li>").join("") + "</ul>" : "") +
       tasksHtml(p);
   }
@@ -410,6 +419,10 @@
       if (!pts.length) return;
       const path = pts.map((r, i) => (i ? "L" : "M") + X(Date.parse(r[0])).toFixed(1) + " " + Y(r[1]).toFixed(1)).join("");
       s += '<path d="' + path + '" fill="none" stroke="' + col + '" stroke-width="3.5" stroke-linejoin="round"' + (opt.thresh == null && p.mode === "constant" ? ' stroke-dasharray="7 4"' : "") + "/>";
+      // いちばん新しい点に「水分の%」を添える（mL と混ざらないように、単位は必ず %）
+      const lp = pts[pts.length - 1], lx = X(Date.parse(lp[0])), ly = Y(lp[1]);
+      s += '<circle cx="' + lx.toFixed(1) + '" cy="' + ly.toFixed(1) + '" r="5" fill="' + col + '" stroke="#fff" stroke-width="2"/>' +
+        '<text x="' + (lx - 8).toFixed(1) + '" y="' + (ly - 10).toFixed(1) + '" text-anchor="end" style="fill:' + col + ';font-weight:800;font-size:15px">水分 ' + Math.round(lp[1]) + "%</text>";
     });
     if (!list.some((p) => ((d.series || {})[p.pot] || []).length)) s += '<text x="' + (W / 2) + '" y="' + (H / 2) + '" text-anchor="middle" style="font-size:16px">まだデータがありません（装置の記録が届くと線が出ます）</text>';
     return s + "</svg>";
@@ -447,6 +460,7 @@
       const st = (d.stats || {})[p.pot] || {};
       h += '<div class="rows" style="margin-top:6px">' + (pots().length > 1 ? row("鉢", names[p.pot]) : "") + row("水やりの方法", mlabel(p)) +
         row("給水の合計", st.total_ml == null ? "–" : comma(st.total_ml) + " mL") + row("水やりの回数", st.shots == null ? "–" : st.shots + " 回") +
+        row("1回の平均", st.shots ? comma(st.total_ml / st.shots) + " mL" : "–（まだ水やりがありません）") +
         row("ちょうどよい割合", st.in_range_pct == null ? "–（まだデータがありません）" : st.in_range_pct + " %") + "</div>";
     });
     return h + "</section>";
@@ -493,7 +507,7 @@
       '<label class="f full">野菜<select id="' + pf + 'crop" data-cropsel="' + pf + '">' + crops + "</select></label>" +
       '<label class="f full" id="' + pf + 'dateF">種まきの日<input id="' + pf + 'date" type="date" value="' + esc(v.planting_date) + '" max="' + todayStr() + '"></label>' +
       '<div class="ferr full" id="' + pf + 'dateErr"></div><div class="full" id="' + pf + 'sow">' + sowHtml(v.crop) + "</div></div>";
-    h += '<fieldset><legend>水やりの方法</legend>';
+    h += '<fieldset><legend>水やりの方法</legend><div class="sub small">どちらを選んでも、水やりは装置が自動で行います（手で水やりする機能はありません）。</div>';
     Object.keys(METHODS).forEach((k) => {
       h += '<label class="opt"><input type="radio" name="' + pf + 'm" value="' + k + '"' + (k === v.mode ? " checked" : "") + ' data-mode="' + pf + '"><span><b>' + METHODS[k].label + "（" + METHODS[k].tag + "）</b><small>" + METHODS[k].desc + "</small></span></label>";
     });
