@@ -6,67 +6,39 @@
 <title>ミズミル</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="icon" type="image/png" href="../favicon-32.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ミズミル">
-<meta name="theme-color" content="#2e7d32">
-<style>
-  /* 文字は大きく（中間発表のフィードバック）。基本 20px、見出しはさらに大きく */
-  :root { --green:#2e7d32; --bg:#f5f7f2; --ink:#1d1d1f; --sub:#555; --warn:#b71c1c; }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink);
-         font:20px/1.6 -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
-         padding:env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom)); }
-  h1 { font-size:32px; margin:20px 0 8px; color:var(--green); }
-  .card { background:#fff; border-radius:16px; padding:18px; margin:16px 0; box-shadow:0 1px 4px rgba(0,0,0,.08); }
-  .card h2 { font-size:24px; margin:0 0 8px; }
-  button { font:inherit; font-weight:bold; width:100%; min-height:60px; border:0; border-radius:14px;
-           background:var(--green); color:#fff; margin-top:12px; }
-  button.sub { background:#e0e6dc; color:var(--ink); }
-  button:disabled { opacity:.5; }
-  .ok { color:var(--green); font-weight:bold; }
-  .ng { color:var(--warn); font-weight:bold; }
-  ol { padding-left:1.4em; } li { margin:6px 0; }
-  textarea { width:100%; font:14px/1.4 monospace; height:7em; border-radius:10px; border:1px solid #ccc; padding:8px; }
-  .hidden { display:none; }
-  .small { font-size:16px; color:var(--sub); }
-</style>
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F2F5F0">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<h1>ミズミル</h1>
-<p class="small">アプリB（試作）：通知が届くかの確認</p>
+<header class="top">
+  <h1>ミズミル</h1>
+  <div class="when" id="when" aria-live="polite"></div>
+  <button type="button" class="reload" id="reload" hidden>最新にする</button>
+</header>
 
-<!-- ① ホーム画面に追加していないとき（iPhone は追加しないと通知が使えない） -->
-<div id="needInstall" class="card hidden">
-  <h2>まずホーム画面に追加してください</h2>
-  <p>iPhone では、ホーム画面に追加したアプリだけが通知を受け取れます。</p>
-  <ol>
-    <li>Safari の下にある <b>共有ボタン</b>（四角から矢印）を押す</li>
-    <li><b>「ホーム画面に追加」</b>を押す</li>
-    <li>ホーム画面の <b>ミズミル</b> のアイコンから開き直す</li>
-  </ol>
-</div>
+<main id="view" aria-live="polite">
+  <!-- JavaScript が動く前・動かないときも真っ白にしない（原則1） -->
+  <div class="card">読み込んでいます…</div>
+  <noscript><div class="card">この画面を使うには JavaScript をオンにしてください。</div></noscript>
+</main>
 
-<!-- ② 通知をオンにする -->
-<div class="card">
-  <h2>通知</h2>
-  <p id="status">確認中…</p>
-  <button id="enableBtn" disabled>通知をオンにする</button>
-</div>
+<nav class="bar" aria-label="画面の切り替え">
+  <button type="button" data-tab="home"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>ホーム</button>
+  <button type="button" data-tab="log"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V4"/><path d="M4 20h16"/><path d="M8 16l4-5 3 3 5-6"/></svg>記録</button>
+  <button type="button" data-tab="set"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>設定</button>
+</nav>
+<div id="toast" aria-live="assertive"></div>
 
-<!-- ③ 確認用：Firebase コンソールのテスト送信に使う「宛先（トークン）」 -->
-<div id="tokenCard" class="card hidden">
-  <h2>テスト用の宛先</h2>
-  <p class="small">Firebase コンソールの「テスト メッセージを送信」に、この文字列を貼り付けます。</p>
-  <textarea id="token" readonly></textarea>
-  <button id="copyBtn" class="sub">コピーする</button>
-  <button id="localBtn" class="sub">この端末だけで表示テスト</button>
-</div>
-
-<div class="card">
-  <h2>この端末の状態</h2>
-  <ul id="env" class="small"></ul>
-</div>
-
+<script src="config.js"></script>
+<script src="logic.js"></script>
+<script src="tasks.js"></script>
+<script src="demo.js"></script>
+<script src="api.js"></script>
+<script src="app.js"></script>
 <script type="module" src="push.js"></script>
 </body>
 </html>
