@@ -253,7 +253,7 @@
   /**
    * ホームは「植物が主役」（12/7 大木さんの方針）
    *  1) マスコットの一言（状態はここで全部伝わる）
-   *  2) 植物のヒーロー（写真・何日目・次の節目・土の水分）
+   *  2) 植物のヒーロー（双葉の絵・何日目・次の節目・土の水分）
    *  3) タンク・装置・今日の水やりは細いステータス行。異常なときだけカードに昇格
    */
   function homeHtml(d, demo) {
@@ -274,7 +274,7 @@
       '<div class="seen">' + esc(seen) + "</div></div></section>";
     return h;
   }
-  /** 写真がまだないときの絵（鉢から双葉が出ている） */
+  /** ヒーローの絵（鉢から双葉が出ている）。写真の機能は作らないので、いつもこの絵 */
   function sproutArt() {
     return '<svg viewBox="0 0 320 200" class="art" aria-hidden="true"><rect width="320" height="200" fill="#E6F0DC"/>' +
       '<path d="M60 120 h200 l-18 70 h-164z" fill="#B5703C"/><rect x="52" y="108" width="216" height="18" rx="6" fill="#C98450"/>' +
@@ -303,10 +303,9 @@
       if (room <= 0) { roomTxt = "開始ラインを下回っています"; roomCls = "warn"; }
       else { roomTxt = "開始ラインまで あと" + room + "%"; roomCls = room <= 5 ? "warn" : ""; }
     }
-    const photo = window.MZ_PHOTO ? '<img src="' + esc(window.MZ_PHOTO) + '" alt="' + esc(title(p)) + 'の写真">' + (window.MZ_PHOTO_NOTE ? '<span class="ph-note">' + esc(window.MZ_PHOTO_NOTE) + "</span>" : "") : sproutArt();
     const tag = demo ? "div" : "button";
     return "<" + tag + (demo ? "" : ' type="button" data-pot="' + p.pot + '"') + ' class="hero" aria-label="' + esc(title(p)) + 'の育ち方を見る">' +
-      '<div class="photo">' + photo + '<div class="daybadge"><b>' + day + "</b>日目</div></div>" +
+      '<div class="photo">' + sproutArt() + '<div class="daybadge"><b>' + day + "</b>日目</div></div>" +
       '<div class="hero-body"><div class="crop"><span class="dot ' + esc(p.crop) + '"></span>' + esc(title(p)) + '<small>鉢' + p.pot + "・種まき " + md(p.planting_date) + "</small></div>" +
       (nowTask ? '<div class="nowtask">' + esc(nowTask) + "</div>" : "") +
       (next ? '<div class="next">次の節目：<b>' + esc(next) + "</b></div>" : "") +
