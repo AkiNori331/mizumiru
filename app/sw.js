@@ -21,7 +21,11 @@ messaging.onBackgroundMessage((payload) => {
 });
 
 // 通知を押したらアプリを開く
+// （GAS から送る通知は webpush.notification 付きなので、Firebase が表示とクリックを受け持つ。
+//   ここで受け持つのは、data だけのメッセージと「表示テスト」の通知）
 self.addEventListener("notificationclick", (event) => {
+  const nd = event.notification.data || {};
+  if (nd.FCM_MSG) return;   // Firebase が開くので二重に開かない
   event.notification.close();
   const url = new URL((event.notification.data && event.notification.data.url) || "./", self.registration.scope).href;
   event.waitUntil((async () => {
