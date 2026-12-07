@@ -586,7 +586,7 @@
     if (r && r.ok) {
       R.step = 3; render(); toast("登録しました");
       const d = await call("dashboard");   // 裏で最新にする（ホームに戻ったときに新しい鉢が出る）
-      if (d.ok) { S.data = d; S.fetchedAt = now(); paintHeader(); }
+      if (d.ok) { S.data = d; S.fetchedAt = now(); if (S.view === "register") paintHeader(); else render(); }
     } else paintNav();
   }
 
