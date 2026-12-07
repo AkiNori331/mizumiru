@@ -250,52 +250,98 @@
   }
 
   // ---------------- 3.2 ホーム ----------------
+  /**
+   * ホームは「植物が主役」（12/7 大木さんの方針）
+   *  1) マスコットの一言（状態はここで全部伝わる）
+   *  2) 植物のヒーロー（写真・何日目・次の節目・土の水分）
+   *  3) タンク・装置・今日の水やりは細いステータス行。異常なときだけカードに昇格
+   */
   function homeHtml(d, demo) {
     const s = MZ.summary(d, now());
-    let h = summaryHtml(s, demo);
+    let h = talkHtml(s, demo);
     if (s.state === "empty") return h + (demo ? "" : '<button type="button" class="btn primary" data-go="register">鉢を登録する</button>');
-    (d.pots || []).forEach((p) => { h += potCardHtml(d, p, demo); });
-    h += tankHtml(d, demo) + todayHtml(d) + deviceHtml(d, s);
+    (d.pots || []).forEach((p) => { h += heroHtml(d, p, demo); });
+    return h + statusHtml(d, s, demo);
+  }
+  function talkHtml(s, demo) {
+    const fr = s.fresh || {};
+    const seen = fr.last ? "最後の記録 " + MZ.relTime(fr.last, now()) + "（" + fmt(fr.last) + "）" : "最後の記録 まだ届いていません";
+    let h = '<section class="talk ' + s.color + '" aria-label="いまの状態">' + mascot(s.face, "mascot talk-m") +
+      '<div class="bubble"><div class="label">' + esc(s.label) + '</div><p class="msg">' + esc(s.msg) + "</p>" +
+      (s.msg2 ? '<p class="msg msg2">' + esc(s.msg2) + "</p>" : "") +
+      (s.act && s.act !== "register" ? '<p class="act">' + esc(s.act) + "</p>" : "") +
+      (s.issues && s.issues.length > 2 ? '<ul class="issues">' + s.issues.slice(2).map((x) => '<li class="' + x.c + '"><b>' + esc(x.say) + "</b>" + esc(x.act) + "</li>").join("") + "</ul>" : "") +
+      '<div class="seen">' + esc(seen) + "</div></div></section>";
     return h;
   }
-  function summaryHtml(s, demo) {
-    const fr = s.fresh || {};
-    const seen = fr.last ? "最後の記録：" + MZ.relTime(fr.last, now()) + "（" + fmt(fr.last) + "）" : "最後の記録：まだ届いていません";
-    let h = '<section class="card summary ' + s.color + (fr.level === "stale" ? " stale" : "") + '" aria-label="いまの状態">' + mascot(s.face) +
-      '<div><div class="label">' + esc(s.label) + '</div><div class="msg">' + esc(s.msg) + "</div>" +
-      (s.msg2 ? '<div class="msg msg2">' + esc(s.msg2) + "</div>" : "") + "</div>";
-    if (s.act && s.act !== "register") h += '<div class="act">' + esc(s.act) + "</div>";
-    h += '<div class="seen">' + esc(seen) + "</div>";
-    if (s.issues && s.issues.length > 2) {   // 3つ目からは一覧で
-      h += '<ul class="issues" style="grid-column:1/-1">' + s.issues.slice(2).map((x) => '<li class="' + x.c + '"><b>' + esc(x.say) + "</b>" + esc(x.act) + "</li>").join("") + "</ul>";
-    }
-    return h + "</section>";
+  /** 写真がまだないときの絵（鉢から双葉が出ている） */
+  function sproutArt() {
+    return '<svg viewBox="0 0 320 200" class="art" aria-hidden="true"><rect width="320" height="200" fill="#E6F0DC"/>' +
+      '<path d="M60 120 h200 l-18 70 h-164z" fill="#B5703C"/><rect x="52" y="108" width="216" height="18" rx="6" fill="#C98450"/>' +
+      '<ellipse cx="160" cy="112" rx="100" ry="8" fill="#5B3A22"/>' +
+      [[110, 0], [160, -6], [210, 0]].map((q) => '<g transform="translate(' + q[0] + "," + (104 + q[1]) + ')"><path d="M0 0 v-30" stroke="#4C8F3A" stroke-width="4" stroke-linecap="round"/>' +
+        '<path d="M0 -26 C-6 -42 -26 -44 -30 -34 C-22 -24 -8 -22 0 -26z M0 -26 C6 -42 26 -44 30 -34 C22 -24 8 -22 0 -26z" fill="#6DBE4B"/></g>').join("") + "</svg>";
   }
+  function heroHtml(d, p, demo) {
+    const l = p.latest || {}, day = MZ.dayOf(p, now()), pl = planOf(p), past = isPast(d);
+    const trig = Math.round(MZ.triggerOf(p)), pct = typeof l.soil_pct === "number" ? Math.round(l.soil_pct) : null, room = MZ.headroom(p);
+    // 今の作業と、次の節目（作業の目安 tasks.js から）
+    let nowTask = "", next = "";
+    if (pl) {
+      const t = pl.next;
+      if (t && (t.state === "now" || t.state === "late")) nowTask = t.label + (t.state === "late" ? "の時期を過ぎています" : "の時期です");
+      const up = pl.tasks.filter((x) => !x.info && !x.none && x.from != null && x.state !== "done" && day < x.from + 1).sort((a, b) => a.from - b.from)[0];
+      if (up) next = up.label + "まで あと約" + Math.max(0, up.from + 1 - day) + "日（" + md(up.date_from) + "ごろ）";
+      else if (t && t.state === "soon") next = SWTasks.line(pl);
+    }
+    // 種まき → 収穫 の道のり（収穫の最短日までを100%）
+    const goal = pl && pl.harvest ? pl.harvest.min : null;
+    const marks = pl ? pl.tasks.filter((x) => x.from != null && !x.none && !x.info && goal).map((x) => '<span class="mk" style="left:' + Math.min(100, Math.round(100 * x.from / goal)) + '%"><i></i>' + esc(x.label) + "</span>").join("") : "";
+    const prog = goal ? Math.min(100, Math.round(100 * (day - 1) / goal)) : null;
+    let roomTxt = "まだ記録がありません", roomCls = "";
+    if (room !== null) {
+      if (room <= 0) { roomTxt = "開始ラインを下回っています"; roomCls = "warn"; }
+      else { roomTxt = "開始ラインまで あと" + room + "%"; roomCls = room <= 5 ? "warn" : ""; }
+    }
+    const photo = window.MZ_PHOTO ? '<img src="' + esc(window.MZ_PHOTO) + '" alt="' + esc(title(p)) + 'の写真">' + (window.MZ_PHOTO_NOTE ? '<span class="ph-note">' + esc(window.MZ_PHOTO_NOTE) + "</span>" : "") : sproutArt();
+    const tag = demo ? "div" : "button";
+    return "<" + tag + (demo ? "" : ' type="button" data-pot="' + p.pot + '"') + ' class="hero" aria-label="' + esc(title(p)) + 'の育ち方を見る">' +
+      '<div class="photo">' + photo + '<div class="daybadge"><b>' + day + "</b>日目</div></div>" +
+      '<div class="hero-body"><div class="crop"><span class="dot ' + esc(p.crop) + '"></span>' + esc(title(p)) + '<small>鉢' + p.pot + "・種まき " + md(p.planting_date) + "</small></div>" +
+      (nowTask ? '<div class="nowtask">' + esc(nowTask) + "</div>" : "") +
+      (next ? '<div class="next">次の節目：<b>' + esc(next) + "</b></div>" : "") +
+      (goal ? '<div class="journey" role="img" aria-label="種まきから収穫まで ' + prog + '%"><div class="track"><i style="width:' + prog + '%"></i></div>' + marks + '</div><div class="jcap"><span>種まき</span><span>収穫（' + goal + "日〜）</span></div>" : "") +
+      '<div class="moist"><div class="mhead"><span>' + esc(past ? "最後の記録では 土の水分" : "土の水分") + '</span><span class="mval">' + (pct === null ? "–" : pct) + '<small>%</small></span></div>' +
+      '<div class="bar" role="img" aria-label="土の水分 ' + (pct === null ? "不明" : pct + "%") + "、開始ライン " + trig + '%"><i style="width:' + (pct || 0) + '%"></i><span class="line" style="left:calc(' + trig + '% - 1px)"></span></div>' +
+      '<div class="bar-cap"><span class="room ' + roomCls + '">' + esc(roomTxt) + "</span><span>▲ 開始ライン " + trig + "%</span></div>" + oneSensorNote(l) + "</div>" +
+      (demo ? "" : '<div class="go">育ち方と作業の目安を見る' + ICO.next + "</div>") + "</div></" + tag + ">";
+  }
+  /** 細いステータス行。異常なものだけカードに昇格させる */
+  function statusHtml(d, s, demo) {
+    const t = MZ.tankInfo(d, now()), fr = s.fresh, p = (d.pots || [])[0], l = p && p.latest;
+    const tankBad = t.empty || t.level === "crit" || t.level === "warn" || t.level === "unknown";
+    const devBad = fr.level !== "fresh" || (l && (MZ.potIssues(p).some((x) => x.key !== "water")));
+    let cards = "", rows = "";
+    if (tankBad) cards += tankHtml(d, demo);
+    else rows += srow("水タンク", "残り約" + comma(t.remain_ml) + "mL（" + t.remain_pct + "%）" + (t.days !== null ? "・あと約" + t.days + "日分" : ""), "ok",
+      demo ? "" : '<button type="button" class="link small" data-act="refill">水を足した</button>');
+    if (devBad) cards += deviceHtml(d, s);
+    else rows += srow("装置", MZ.relTime(fr.last, now()) + "に連絡・センサー2本とも正常", "ok");
+    const ml = (d.pots || []).reduce((a, q) => a + (q.today_ml || 0), 0);
+    const below = (d.pots || []).some((q) => { const r = MZ.headroom(q); return r !== null && r <= 0; });
+    const nextTxt = t.empty ? "タンクが空なので止まっています" : (below ? "次は" + MZ.nextWindowText(now()).replace(/から$/, "から") : "土が開始ラインを下回ったら、" + MZ.nextWindowText(now()));
+    rows += srow("今日の水やり", comma(ml) + "mL・" + nextTxt, t.empty ? "warn" : "ok");
+    rows += srow("水やり", "自動のみ（" + MZ.windowsText() + "）", "ok");
+    return cards + '<section class="srows" aria-label="装置とタンク">' + rows + "</section>" + (demo ? "" : '<div id="tankArea"></div>');
+  }
+  const srow = (k, v, c, extra) => '<div class="srow"><span class="sdot ' + c + '" aria-hidden="true"></span><span class="sk">' + esc(k) + '</span><span class="sv">' + esc(v) + "</span>" + (extra || "") + "</div>";
+
   /** 最後の連絡から時間がたっているとき、値は「いま」ではなく「最後の記録」の話として出す */
   const isPast = (d) => ["stale", "offline"].includes(MZ.freshness(d, now()).level);
   const soilLabel = (d) => isPast(d) ? "最後の記録では 土の水分" : "土の水分";
   const oneSensor = (l) => l && (l.soil_state === "ONLY1" || l.soil_state === "ONLY2" || l.soil_state === "SINGLE");
   const oneSensorNote = (l) => oneSensor(l) ? '<div class="note warn small" style="margin-top:6px">残り1本のセンサーで測っています</div>' : "";
-  function potCardHtml(d, p, demo) {
-    const l = p.latest || {}, trig = Math.round(MZ.triggerOf(p)), room = MZ.headroom(p), day = MZ.dayOf(p, now());
-    const pct = typeof l.soil_pct === "number" ? Math.round(l.soil_pct) : null;
-    const line = window.SWTasks ? SWTasks.line(planOf(p)) : "";
-    let roomTxt = "まだ記録がありません", roomCls = "";
-    if (room !== null) {
-      if (room <= 0) { roomTxt = "開始ラインを下回っています。" + (l.water_ok === false ? "タンクに水を足すと、" + MZ.nextWindowText(now()) + "水をやります" : MZ.nextWindowText(now()) + "、水をやります"); roomCls = "warn"; }
-      else { roomTxt = "開始ラインまで あと " + room + "%"; roomCls = room <= 5 ? "warn" : ""; }
-    }
-    const tag = demo ? "div" : "button";
-    return "<" + tag + (demo ? "" : ' type="button" data-pot="' + p.pot + '"') + ' class="card potcard" aria-label="' + esc(title(p)) + 'の詳しい様子">' +
-      '<div class="row1"><span class="dot ' + esc(p.crop) + '"></span><span class="name">' + esc(title(p)) + '</span><span class="day">鉢' + p.pot + "・" + day + "日目</span></div>" +
-      '<div class="sub" style="margin-top:4px">' + esc(soilLabel(d)) + "</div>" +
-      '<div style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap"><div class="big">' + (pct === null ? "–" : pct) + "<small>%</small></div>" +
-      '<div class="room ' + roomCls + '" style="padding-bottom:6px">' + esc(roomTxt) + "</div></div>" + oneSensorNote(l) +
-      '<div class="bar" role="img" aria-label="土の水分 ' + (pct === null ? "不明" : pct + "%") + "、開始ライン " + trig + '%"><i style="width:' + (pct || 0) + '%"></i><span class="line" style="left:calc(' + trig + '% - 1px)"></span></div>' +
-      '<div class="bar-cap"><span>0%</span><span>▲ 開始ライン ' + trig + "%</span><span>100%</span></div>" +
-      (line ? '<div class="tline">' + esc(line) + "</div>" : "") +
-      (demo ? "" : '<div class="go">グラフと作業の目安を見る' + ICO.next + "</div>") + "</" + tag + ">";
-  }
+
   function tankHtml(d, demo) {
     const t = MZ.tankInfo(d, now());
     const tag = t.empty ? '<span class="tag crit">空です</span>' : t.level === "crit" ? '<span class="tag crit">残りわずか</span>' :
@@ -315,18 +361,7 @@
       '<div class="sub small">' + esc(cap) + "</div>" +
       (demo ? "" : '<button type="button" class="btn water" style="margin-top:12px" data-act="refill">水を足した</button><div id="tankArea"></div>') + "</section>";
   }
-  function todayHtml(d) {
-    const ml = (d.pots || []).reduce((a, p) => a + (p.today_ml || 0), 0);
-    const temps = (d.pots || []).map((p) => p.latest && p.latest.temp_c).filter((x) => typeof x === "number");
-    const below = (d.pots || []).some((p) => { const r = MZ.headroom(p); return r !== null && r <= 0; });
-    const empty = (d.pots || []).some((p) => p.latest && p.latest.water_ok === false);
-    const nextTxt = empty ? "タンクが空なので止まっています（水を足すと再開）" : below ? MZ.nextWindowText(now()) : "土が開始ラインを下回ったら、" + MZ.nextWindowText(now());
-    return '<section class="card" aria-label="今日のこと"><div class="hd"><b>今日のこと</b></div><div class="tiles">' +
-      tile("今日あげた水", comma(ml) + " mL", ml ? "" : "今日はまだ水やりしていません") +
-      tile(isPast(d) ? "最後の記録では 気温" : "気温", temps.length ? temps[0].toFixed(1) + " ℃" : "–", temps.length ? "" : "まだデータがありません") +
-      tile("水やりの時間帯", MZ.windowsText(), "", true) +
-      tile("次の水やり", nextTxt, "", true) + "</div></section>";
-  }
+
   function tile(l, v, why, wide) {
     return '<div class="tile' + (wide ? " wide" : "") + '"><span class="l">' + esc(l) + '</span><span class="v"' + (String(v).length > 12 ? ' style="font-size:18px"' : "") + ">" + esc(v) + "</span>" + (why ? '<span class="why">' + esc(why) + "</span>" : "") + "</div>";
   }

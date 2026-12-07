@@ -117,7 +117,7 @@ var MZ = (function () {
     if (low) return out({ state: "soon", label: "そろそろ水やり", face: "worried", color: "warn",
       msg: low.h <= 0 ? "土が開始ラインを下回りました。" : "開始ラインまで あと" + low.h + "%です。",
       act: nextWindowText(nowMs) + "、自動で水をやります。何もしなくて大丈夫です。" });
-    return out({ state: "ok", label: "順調", face: "smile", color: "ok", msg: "土の水分は足りています。", act: "" });
+    return out({ state: "ok", label: "順調", face: "smile", color: "ok", msg: "土の水分は足りています。今日も放っておいて大丈夫です。", act: "" });
   }
 
   /** 経過時間を「50分」「5時間」「2日」で */
