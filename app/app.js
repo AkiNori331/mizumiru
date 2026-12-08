@@ -261,7 +261,6 @@
     let h = summaryHtml(s);
     if (s.state === "empty") return h + (demo ? "" : '<button type="button" class="btn primary" data-go="register">鉢を登録する</button>');
     (d.pots || []).forEach((p) => { h += potCardHtml(d, p, demo); });
-    (d.pots || []).forEach((p) => { h += taskCardHtml(p, demo); });
     return h + statusHtml(d, s, demo);
   }
   /** 状態カード。どの状態でも同じ組み立て：［小さいマスコット｜見出し］→ 本文（2つ目の問題は下の行）→ やること → 最後の記録 */
@@ -275,11 +274,20 @@
       (s.issues && s.issues.length > 2 ? '<ul class="issues">' + s.issues.slice(2).map((x) => '<li class="' + x.c + '"><b>' + esc(x.say) + "</b>" + esc(x.act) + "</li>").join("") + "</ul>" : "") +
       '<p class="seen">' + esc(seen) + "</p></section>";
   }
-  /** 鉢のカード：○日目は小さい文字の行と進み具合のバーだけ。主役は水分の特大表示（写真や絵は入れない） */
+  /** 鉢のカード（12/8 大木さんが選んだ形）：名前 → 今の作業 → 次の節目 → 種まきから収穫までの道のり → 水分の帯。写真や絵は入れない */
   function potCardHtml(d, p, demo) {
     const l = p.latest || {}, day = MZ.dayOf(p, now()), pl = planOf(p), past = isPast(d);
     const trig = Math.round(MZ.triggerOf(p)), pct = typeof l.soil_pct === "number" ? Math.round(l.soil_pct) : null, room = MZ.headroom(p);
+    let nowTask = "", next = "";
+    if (pl) {
+      const t = pl.next;
+      if (t && (t.state === "now" || t.state === "late")) nowTask = t.label + (t.state === "late" ? "の時期を過ぎています" : "の時期です");
+      const up = pl.tasks.filter((x) => !x.info && !x.none && x.from != null && x.state !== "done" && day < x.from + 1).sort((a, b) => a.from - b.from)[0];
+      if (up) next = up.label + "まで あと約" + Math.max(0, up.from + 1 - day) + "日（" + md(up.date_from) + "ごろ）";
+      else if (t && t.state === "soon") next = SWTasks.line(pl);
+    }
     const goal = pl && pl.harvest ? pl.harvest.min : null;
+    const marks = pl ? pl.tasks.filter((x) => x.from != null && !x.none && !x.info && goal).map((x) => '<span class="mk" style="left:' + Math.min(100, Math.round(100 * x.from / goal)) + '%"><i></i>' + esc(x.label) + "</span>").join("") : "";
     const prog = goal ? Math.min(100, Math.round(100 * (day - 1) / goal)) : null;
     let roomTxt = "まだ記録がありません", roomCls = "";
     if (room !== null) {
@@ -287,22 +295,15 @@
       else { roomTxt = "開始ラインまで あと" + room + "%"; roomCls = room <= 5 ? "warn" : ""; }
     }
     const tag = demo ? "div" : "button";
-    return "<" + tag + (demo ? "" : ' type="button" data-pot="' + p.pot + '"') + ' class="card potcard" aria-label="' + esc(title(p)) + 'の詳しい様子">' +
-      '<div class="row1"><span class="dot ' + esc(p.crop) + '"></span><span class="name">' + esc(title(p)) + '</span><span class="day">鉢' + p.pot + "・" + day + "日目</span>" + (demo ? "" : '<span class="chev" aria-hidden="true">' + ICO.next + "</span>") + "</div>" +
-      (goal ? '<div class="grow" role="img" aria-label="種まき ' + md(p.planting_date) + 'から収穫の目安（' + goal + '日目〜）まで ' + prog + '%"><i style="width:' + prog + '%"></i></div>' : "") +
-      '<div class="mlabel"><span>' + esc(past ? "最後の記録では 土の水分" : "土の水分") + '</span><span class="tl">▲ 開始ライン ' + trig + "%</span></div>" +
-      '<div class="mline"><div class="big">' + (pct === null ? "–" : pct) + '<small>%</small></div><div class="room ' + roomCls + '">' + esc(roomTxt) + "</div></div>" +
+    return "<" + tag + (demo ? "" : ' type="button" data-pot="' + p.pot + '"') + ' class="card potcard" aria-label="' + esc(title(p)) + 'の育ち方を見る">' +
+      '<div class="crop"><span class="dot ' + esc(p.crop) + '"></span>' + esc(title(p)) + "<small>鉢" + p.pot + "・" + day + "日目</small></div>" +
+      (nowTask ? '<div class="nowtask">' + esc(nowTask) + "</div>" : "") +
+      (next ? '<div class="next">次の節目：<b>' + esc(next) + "</b></div>" : "") +
+      (goal ? '<div class="journey" role="img" aria-label="種まきから収穫まで ' + prog + '%"><div class="track"><i style="width:' + prog + '%"></i></div>' + '<span class="mk" style="left:0%"><i></i>種まき</span>' + marks.replace(">収穫<", ">収穫（" + goal + "日〜）<") + "</div>" : "") +
+      '<div class="moist"><div class="mhead"><span>' + esc(past ? "最後の記録では 土の水分" : "土の水分") + '</span><span class="mval">' + (pct === null ? "–" : pct) + "<small>%</small></span></div>" +
       '<div class="bar" role="img" aria-label="土の水分 ' + (pct === null ? "不明" : pct + "%") + "、開始ライン " + trig + '%"><i style="width:' + (pct || 0) + '%"></i><span class="line" style="left:calc(' + trig + '% - 1px)"></span></div>' +
-      oneSensorNote(l) + "</" + tag + ">";
-  }
-  /** やることがある時だけ出すタスクカード（作業の目安 tasks.js の「今の時期」） */
-  function taskCardHtml(p, demo) {
-    const pl = planOf(p), t = pl && pl.next;
-    if (!t || !(t.state === "now" || t.state === "late")) return "";
-    const tag = demo ? "div" : "button";
-    return "<" + tag + (demo ? "" : ' type="button" data-pot="' + p.pot + '"') + ' class="card taskcard" aria-label="やること：' + esc(t.label) + '">' +
-      '<div class="tk"><span class="tkl">やること</span><span class="tt">' + esc(t.label + (t.state === "late" ? "の時期を過ぎています" : "の時期です")) + "</span>" + (demo ? "" : '<span class="chev" aria-hidden="true">' + ICO.next + "</span>") + "</div>" +
-      (t.cue ? '<div class="sub small">' + esc(t.cue) + "</div>" : "") + "</" + tag + ">";
+      '<div class="bar-cap"><span class="room ' + roomCls + '">' + esc(roomTxt) + "</span><span>▲ 開始ライン " + trig + "%</span></div>" + oneSensorNote(l) + "</div>" +
+      (demo ? "" : '<div class="go more">育ち方と作業の目安を見る' + ICO.next + "</div>") + "</" + tag + ">";
   }
   /** タンクの行と、その下の細いステータス行。異常なものだけカードに昇格させる。
    *  古いデータの時は、同じ欄の数値すべてに「最後の記録では」を付ける */

@@ -215,27 +215,37 @@ nav.bar button:disabled { opacity: .4; }
 .summary .act { margin: 4px 0 0; font-size: 15px; padding: 4px 10px; line-height: 1.45; }
 .summary .seen { margin: 0; font-size: 14px; }
 .summary .issues { grid-column: 1 / -1; margin: 0; }
-/* 鉢のカード：○日目は小さい行＋進み具合のバー、水分は特大 */
-.potcard { padding: 12px 16px; font: inherit; color: inherit; }
-.potcard .day { font-size: 15px; }
-.grow { height: 6px; border-radius: 3px; background: #E7ECE6; overflow: hidden; margin-top: 6px; }
-.grow i { display: block; height: 100%; background: var(--ok); }
-.mlabel { margin-top: 6px; font-size: 16px; color: var(--muted); font-weight: 700; display: flex; justify-content: space-between; }
-.mlabel .tl { font-size: 14px; font-weight: 600; }
-.mline { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
-.potcard .big { font-size: 56px; line-height: 1; }
-.mline .room { padding-bottom: 6px; font-size: 16px; }
-.potcard .bar { margin: 8px 0 2px; }
-.potcard .bar-cap { font-size: 13px; }
-.chev { margin-left: 4px; display: inline-flex; color: var(--ok); }
-.chev svg { width: 20px; height: 20px; }
-/* タスクカード：やることがある時だけ */
-.taskcard { display: block; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; padding: 10px 14px; border-left: 6px solid var(--ok); }
-.taskcard .tk { display: flex; gap: 8px; align-items: center; }
-.taskcard .tkl { font-size: 13px; font-weight: 800; color: #fff; background: var(--ok); border-radius: 999px; padding: 1px 10px; flex: none; }
-.taskcard .tt { font-size: 18px; font-weight: 800; }
-.taskcard .sub { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
-.taskcard .chev { margin-left: auto; }
+/* 鉢のカード（12/8 大木さんが選んだ形）：今の作業・次の節目・道のり・水分の帯 */
+.potcard { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 10px; font: inherit; color: inherit; }
+.potcard .crop { display: flex; align-items: center; gap: 8px; font-size: 22px; font-weight: 800; flex-wrap: wrap; }
+.potcard .crop small { font-size: 15px; color: var(--muted); font-weight: 600; }
+.nowtask { align-self: flex-start; background: var(--ok); color: #fff; font-weight: 800; border-radius: 999px; padding: 4px 14px; font-size: 17px; }
+.next { font-size: 16px; line-height: 1.4; } .next b { color: var(--ok); }
+.journey { position: relative; height: 40px; margin-top: 4px; }
+.journey .track { position: absolute; left: 0; right: 0; top: 6px; height: 10px; border-radius: 5px; background: #E7ECE6; overflow: hidden; }
+.journey .track i { display: block; height: 100%; background: linear-gradient(90deg, #8BC34A, var(--ok)); border-radius: 5px; }
+.journey .mk { position: absolute; top: 0; transform: translateX(-50%); font-size: 13px; color: var(--muted); white-space: nowrap; padding-top: 20px; }
+.journey .mk i { position: absolute; left: 50%; top: 2px; width: 2px; height: 18px; background: var(--fg); opacity: .5; }
+.journey .mk:last-child { transform: translateX(-100%); }
+.jcap { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-top: -4px; }
+.moist { background: var(--water-bg); border-radius: 14px; padding: 10px 12px; }
+.mhead { display: flex; justify-content: space-between; align-items: baseline; font-weight: 700; color: var(--water); }
+.mval { font-size: 40px; font-weight: 800; line-height: 1; }
+.mval small { font-size: 18px; }
+.moist .bar { background: #fff; }
+.moist .bar-cap .room { font-weight: 700; color: var(--fg); } .moist .bar-cap .room.warn { color: var(--warn); }
+.moist .bar { margin: 8px 0 4px; }
+.potcard .go.more { justify-content: center; margin-top: 2px; min-height: 44px; border: 2px solid var(--ok); border-radius: 12px; background: var(--surface); }
+.journey .mk:nth-child(2) { transform: none; }
+.journey .mk:nth-child(2) i { left: 0; }
+.journey .mk:last-child i { left: auto; right: 0; }
+.potcard .bar-cap { font-size: 13px; gap: 4px 8px; flex-wrap: wrap; }
+.potcard .bar-cap span { white-space: nowrap; }
+.potcard .bar-cap .room { font-size: 15px; }
+.potcard .moist { padding: 8px 12px; }
+.potcard .crop small { margin-left: auto; }
+.potcard .note.warn { padding: 4px 10px; margin-top: 6px !important; }
+
 /* 主ボタンの色は緑に統一（青は水まわりの数値・バーだけに使う） */
 .btn.water { background: var(--ok); color: #fff; }
 
@@ -248,6 +258,11 @@ nav.bar button:disabled { opacity: .4; }
 .sk { font-weight: 700; flex: none; min-width: 6.5em; }
 .sv { flex: 1; min-width: 0; color: var(--muted); }
 .srow .link.small { min-height: 36px; padding: 0; font-size: 15px; }
+.potcard .bar-cap { font-size: 13px; gap: 4px 8px; flex-wrap: wrap; }
+.potcard .bar-cap span { white-space: nowrap; }
+.potcard .bar-cap .room { font-size: 15px; }
+.potcard .moist { padding: 8px 12px; }
+.potcard .crop small { margin-left: auto; }
 .potcard .note.warn { padding: 4px 10px; margin-top: 4px !important; }
 .tankrow .srow { flex-wrap: nowrap; }
 .tankrow .sv { min-width: 0; }
