@@ -287,7 +287,7 @@
       else if (t && t.state === "soon") next = SWTasks.line(pl);
     }
     const goal = pl && pl.harvest ? pl.harvest.min : null;
-    const marks = pl ? pl.tasks.filter((x) => x.from != null && !x.none && !x.info && goal).map((x) => '<span class="mk" style="left:' + Math.min(100, Math.round(100 * x.from / goal)) + '%"><i></i>' + esc(x.label) + "</span>").join("") : "";
+    const marks = pl ? pl.tasks.filter((x) => x.from != null && !x.none && !x.info && goal).map((x) => '<span class="mk' + (day - 1 >= x.from ? " past" : "") + '" style="left:' + Math.min(100, Math.round(100 * x.from / goal)) + '%"><i></i>' + esc(x.label) + "</span>").join("") : "";
     const prog = goal ? Math.min(100, Math.round(100 * (day - 1) / goal)) : null;
     let roomTxt = "まだ記録がありません", roomCls = "";
     if (room !== null) {
@@ -299,7 +299,7 @@
       '<div class="crop"><span class="dot ' + esc(p.crop) + '"></span>' + esc(title(p)) + "<small>鉢" + p.pot + "・" + day + "日目</small></div>" +
       (nowTask ? '<div class="nowtask">' + esc(nowTask) + "</div>" : "") +
       (next ? '<div class="next">次の節目：<b>' + esc(next) + "</b></div>" : "") +
-      (goal ? '<div class="journey" role="img" aria-label="種まきから収穫まで ' + prog + '%"><div class="track"><i style="width:' + prog + '%"></i></div>' + '<span class="mk" style="left:0%"><i></i>種まき</span>' + marks.replace(">収穫<", ">収穫（" + goal + "日〜）<") + "</div>" : "") +
+      (goal ? '<div class="journey" role="img" aria-label="種まきから収穫まで ' + prog + '%"><div class="track"><i style="width:' + prog + '%"></i></div>' + '<span class="mk past" style="left:0%"><i></i>種まき</span>' + marks.replace(">収穫<", ">収穫（" + goal + "日〜）<") + "</div>" : "") +
       '<div class="moist"><div class="mhead"><span>' + esc(past ? "最後の記録では 土の水分" : "土の水分") + '</span><span class="mval">' + (pct === null ? "–" : pct) + "<small>%</small></span></div>" +
       '<div class="bar" role="img" aria-label="土の水分 ' + (pct === null ? "不明" : pct + "%") + "、開始ライン " + trig + '%"><i style="width:' + (pct || 0) + '%"></i><span class="line" style="left:calc(' + trig + '% - 1px)"></span></div>' +
       '<div class="bar-cap"><span class="room ' + roomCls + '">' + esc(roomTxt) + "</span><span>▲ 開始ライン " + trig + "%</span></div>" + oneSensorNote(l) + "</div>" +
@@ -351,7 +351,7 @@
       main = "残り 約" + comma(t.remain_ml) + " mL（" + t.remain_pct + "%）";
       cap = "容量 " + comma(t.cap_ml) + "mL・最後に足したのは " + fmt(t.refill_at) + "（推定）";
     }
-    const days = t.empty ? '<div class="room" style="color:var(--crit)">あと 0 日分</div>' : (t.days !== null ? '<div class="room" style="color:var(--water)">あと約 ' + t.days + " 日分</div>" +
+    const days = t.empty ? '<div class="room" style="color:var(--crit)">あと <span class="num">0</span> 日分</div>' : (t.days !== null ? '<div class="room" style="color:var(--water)">あと約 <span class="num">' + t.days + "</span> 日分</div>" +
       '<div class="sub small">最近の使用量 1日あたり約' + comma(t.daily_ml) + "mL から計算</div>" : (t.known ? '<div class="sub small">最近の水やりの記録がないので、あと何日分かはまだ出せません</div>' : ""));
     return '<section class="card" aria-label="水タンク"><div class="hd"><b>水タンク</b><span class="r">' + tag + "</span></div>" +
       '<div style="font-size:26px;font-weight:800">' + esc(main) + "</div>" + days +

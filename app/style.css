@@ -3,13 +3,15 @@
  * 状態は色だけで伝えない（必ず文字のラベルを添える）。文字は大きめ・細字を使わない。
  */
 :root {
-  --bg: #F2F5F0; --surface: #FFFFFF; --fg: #17201B; --muted: #4A574F; --line: #D5DDD4;
+  --bg: #F4F0E6; --surface: #FFFFFF; --fg: #211D15; --muted: #5A5344; --line: #DAD2BF;
+  --soil: #B4551F; --soil-bg: #F3E3D3;   /* 土色：植物の成長まわり専用（状態の色には使わない） */
   --ok: #1F6B47; --ok-bg: #DDEEE3;
   --water: #1F6E9C; --water-bg: #DCEBF4;
   --warn: #7A4F00; --warn-bg: #FBEFD6; --warn-line: #E0B54A;
   --crit: #B3261E; --crit-bg: #FBE4E1;
   --radish: #C2416C; --spinach: #1F7A8C;
-  --radius: 16px;
+  --radius: 8px;
+  --font-head: "Zen Kaku Gothic New", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
   --font: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
@@ -271,3 +273,29 @@ nav.bar button:disabled { opacity: .4; }
 .tankrow.crit .sv { color: var(--crit); font-weight: 800; }
 .btn.mini { min-height: 40px; padding: 0 14px; font-size: 16px; flex: none; }
 .tankrow .sk { min-width: 0; }
+
+/* ===== 12/8 デザイントークンの決め打ち（色・フォント・角の丸さ・文字の間隔だけ。レイアウトは変えない） ===== */
+/* 色：土色は成長まわりの3か所だけ */
+.journey .track i { background: linear-gradient(90deg, var(--soil), var(--ok)); }
+.next b { color: var(--soil); }
+.journey .mk.past { color: var(--soil); }
+/* 影はなし（フラット） */
+.card { box-shadow: none; }
+
+/* フォント：Zen Kaku Gothic New は見出しと大きな数字だけ */
+header.top h1, .summary .label, h3, .card .hd b, .potcard .crop { font-family: var(--font-head); font-weight: 900; }
+.potcard .crop small { font-family: var(--font); }
+.mval, .big, .room .num { font-family: var(--font-head); font-weight: 900; font-variant-numeric: tabular-nums; }
+
+/* 角の丸さ：カード 8px（--radius）、内側の帯・ボックス 6px、ボタン 8px。ピルは「今の作業」と状態の補足ピルだけ */
+.moist, .summary .act, .stalebar, .tline, .tile, .issues li, .note, details.note, .errbox, .demo-ribbon { border-radius: 6px; }
+.btn, .reload, .back, .potcard .go.more, .opt { border-radius: 8px; }
+
+/* 文字の間隔と行間 */
+body { letter-spacing: 0.02em; line-height: 1.6; }
+header.top h1 { letter-spacing: 0.08em; line-height: 1.3; }
+.summary .label, h3, .card .hd b, .potcard .crop { letter-spacing: 0.06em; line-height: 1.3; }
+.potcard .crop small { letter-spacing: 0.04em; }
+.sub, .small, .summary .seen, header.top .when, .bar-cap, .jcap, .journey .mk, .tag, .sk, .card .hd .r { letter-spacing: 0.04em; }
+.mval, .big, .room .num { letter-spacing: 0; }
+.summary .msg, .summary .act, .next { line-height: 1.6; }

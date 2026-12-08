@@ -7,20 +7,25 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ミズミル">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#F2F5F0">
+<meta name="theme-color" content="#F4F0E6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@700;900&display=swap">
 <style>
 /* style.css  ミズミル アプリB
  * 色の役割は固定（UI仕様メモ 2）：緑＝正常・主要操作／青＝水まわり／黄＝注意／赤＝異常。
  * 状態は色だけで伝えない（必ず文字のラベルを添える）。文字は大きめ・細字を使わない。
  */
 :root {
-  --bg: #F2F5F0; --surface: #FFFFFF; --fg: #17201B; --muted: #4A574F; --line: #D5DDD4;
+  --bg: #F4F0E6; --surface: #FFFFFF; --fg: #211D15; --muted: #5A5344; --line: #DAD2BF;
+  --soil: #B4551F; --soil-bg: #F3E3D3;   /* 土色：植物の成長まわり専用（状態の色には使わない） */
   --ok: #1F6B47; --ok-bg: #DDEEE3;
   --water: #1F6E9C; --water-bg: #DCEBF4;
   --warn: #7A4F00; --warn-bg: #FBEFD6; --warn-line: #E0B54A;
   --crit: #B3261E; --crit-bg: #FBE4E1;
   --radish: #C2416C; --spinach: #1F7A8C;
-  --radius: 16px;
+  --radius: 8px;
+  --font-head: "Zen Kaku Gothic New", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
   --font: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
@@ -282,6 +287,32 @@ nav.bar button:disabled { opacity: .4; }
 .tankrow.crit .sv { color: var(--crit); font-weight: 800; }
 .btn.mini { min-height: 40px; padding: 0 14px; font-size: 16px; flex: none; }
 .tankrow .sk { min-width: 0; }
+
+/* ===== 12/8 デザイントークンの決め打ち（色・フォント・角の丸さ・文字の間隔だけ。レイアウトは変えない） ===== */
+/* 色：土色は成長まわりの3か所だけ */
+.journey .track i { background: linear-gradient(90deg, var(--soil), var(--ok)); }
+.next b { color: var(--soil); }
+.journey .mk.past { color: var(--soil); }
+/* 影はなし（フラット） */
+.card { box-shadow: none; }
+
+/* フォント：Zen Kaku Gothic New は見出しと大きな数字だけ */
+header.top h1, .summary .label, h3, .card .hd b, .potcard .crop { font-family: var(--font-head); font-weight: 900; }
+.potcard .crop small { font-family: var(--font); }
+.mval, .big, .room .num { font-family: var(--font-head); font-weight: 900; font-variant-numeric: tabular-nums; }
+
+/* 角の丸さ：カード 8px（--radius）、内側の帯・ボックス 6px、ボタン 8px。ピルは「今の作業」と状態の補足ピルだけ */
+.moist, .summary .act, .stalebar, .tline, .tile, .issues li, .note, details.note, .errbox, .demo-ribbon { border-radius: 6px; }
+.btn, .reload, .back, .potcard .go.more, .opt { border-radius: 8px; }
+
+/* 文字の間隔と行間 */
+body { letter-spacing: 0.02em; line-height: 1.6; }
+header.top h1 { letter-spacing: 0.08em; line-height: 1.3; }
+.summary .label, h3, .card .hd b, .potcard .crop { letter-spacing: 0.06em; line-height: 1.3; }
+.potcard .crop small { letter-spacing: 0.04em; }
+.sub, .small, .summary .seen, header.top .when, .bar-cap, .jcap, .journey .mk, .tag, .sk, .card .hd .r { letter-spacing: 0.04em; }
+.mval, .big, .room .num { letter-spacing: 0; }
+.summary .msg, .summary .act, .next { line-height: 1.6; }
 
 /* デザイン確認用の切り替え（本番にはない） */
 .scene{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;background:#17201B;color:#fff;font-size:14px}
@@ -1143,7 +1174,7 @@ window.MZPush = (function () {
       else if (t && t.state === "soon") next = SWTasks.line(pl);
     }
     const goal = pl && pl.harvest ? pl.harvest.min : null;
-    const marks = pl ? pl.tasks.filter((x) => x.from != null && !x.none && !x.info && goal).map((x) => '<span class="mk" style="left:' + Math.min(100, Math.round(100 * x.from / goal)) + '%"><i></i>' + esc(x.label) + "</span>").join("") : "";
+    const marks = pl ? pl.tasks.filter((x) => x.from != null && !x.none && !x.info && goal).map((x) => '<span class="mk' + (day - 1 >= x.from ? " past" : "") + '" style="left:' + Math.min(100, Math.round(100 * x.from / goal)) + '%"><i></i>' + esc(x.label) + "</span>").join("") : "";
     const prog = goal ? Math.min(100, Math.round(100 * (day - 1) / goal)) : null;
     let roomTxt = "まだ記録がありません", roomCls = "";
     if (room !== null) {
@@ -1155,7 +1186,7 @@ window.MZPush = (function () {
       '<div class="crop"><span class="dot ' + esc(p.crop) + '"></span>' + esc(title(p)) + "<small>鉢" + p.pot + "・" + day + "日目</small></div>" +
       (nowTask ? '<div class="nowtask">' + esc(nowTask) + "</div>" : "") +
       (next ? '<div class="next">次の節目：<b>' + esc(next) + "</b></div>" : "") +
-      (goal ? '<div class="journey" role="img" aria-label="種まきから収穫まで ' + prog + '%"><div class="track"><i style="width:' + prog + '%"></i></div>' + '<span class="mk" style="left:0%"><i></i>種まき</span>' + marks.replace(">収穫<", ">収穫（" + goal + "日〜）<") + "</div>" : "") +
+      (goal ? '<div class="journey" role="img" aria-label="種まきから収穫まで ' + prog + '%"><div class="track"><i style="width:' + prog + '%"></i></div>' + '<span class="mk past" style="left:0%"><i></i>種まき</span>' + marks.replace(">収穫<", ">収穫（" + goal + "日〜）<") + "</div>" : "") +
       '<div class="moist"><div class="mhead"><span>' + esc(past ? "最後の記録では 土の水分" : "土の水分") + '</span><span class="mval">' + (pct === null ? "–" : pct) + "<small>%</small></span></div>" +
       '<div class="bar" role="img" aria-label="土の水分 ' + (pct === null ? "不明" : pct + "%") + "、開始ライン " + trig + '%"><i style="width:' + (pct || 0) + '%"></i><span class="line" style="left:calc(' + trig + '% - 1px)"></span></div>' +
       '<div class="bar-cap"><span class="room ' + roomCls + '">' + esc(roomTxt) + "</span><span>▲ 開始ライン " + trig + "%</span></div>" + oneSensorNote(l) + "</div>" +
@@ -1207,7 +1238,7 @@ window.MZPush = (function () {
       main = "残り 約" + comma(t.remain_ml) + " mL（" + t.remain_pct + "%）";
       cap = "容量 " + comma(t.cap_ml) + "mL・最後に足したのは " + fmt(t.refill_at) + "（推定）";
     }
-    const days = t.empty ? '<div class="room" style="color:var(--crit)">あと 0 日分</div>' : (t.days !== null ? '<div class="room" style="color:var(--water)">あと約 ' + t.days + " 日分</div>" +
+    const days = t.empty ? '<div class="room" style="color:var(--crit)">あと <span class="num">0</span> 日分</div>' : (t.days !== null ? '<div class="room" style="color:var(--water)">あと約 <span class="num">' + t.days + "</span> 日分</div>" +
       '<div class="sub small">最近の使用量 1日あたり約' + comma(t.daily_ml) + "mL から計算</div>" : (t.known ? '<div class="sub small">最近の水やりの記録がないので、あと何日分かはまだ出せません</div>' : ""));
     return '<section class="card" aria-label="水タンク"><div class="hd"><b>水タンク</b><span class="r">' + tag + "</span></div>" +
       '<div style="font-size:26px;font-weight:800">' + esc(main) + "</div>" + days +
