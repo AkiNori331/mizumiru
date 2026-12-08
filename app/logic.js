@@ -60,7 +60,7 @@ var MZ = (function () {
   function potIssues(p) {
     var l = p.latest, out = [];
     if (!l) return out;
-    if (l.water_ok === false) out.push({ c: "crit", key: "water", say: "タンクの水がありません", act: "タンクに水を足してから、「水を足した」を押してください。水やりは止まっています。" });
+    if (l.water_ok === false) out.push({ c: "crit", key: "water", say: "タンクの水がありません", act: "水やりは止まっています。水を足したら「水を足した」を押してください。" });
     if (l.soil_state === "NONE" || l.reason === "SENSOR_FAULT") out.push({ c: "crit", key: "sensor", say: "土のセンサーが読めません", act: "センサーの線と、ブレッドボードの電源の線を確かめてください。安全のため水やりは止まっています。" });
     else if (l.soil_state === "ONLY1" || l.soil_state === "ONLY2") out.push({ c: "warn", key: "sensor1", say: "土のセンサー" + (l.soil_state === "ONLY1" ? "2" : "1") + "本目が異常です", act: "もう1本で水やりを続けています。線が抜けていないか確かめてください。" });
     if (l.soil_diff && l.soil_state === "BOTH") out.push({ c: "warn", key: "diff", say: "センサー2本の値が離れています", act: "2本の差す深さと場所をそろえてください。" });
