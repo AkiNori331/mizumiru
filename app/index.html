@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ミズミル</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="icon" type="image/png" href="../favicon-32.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ミズミル">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F4F0E6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@700;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>ミズミル</h1>
+  <div class="when" id="when" aria-live="polite"></div>
+  <button type="button" class="reload" id="reload" hidden>最新にする</button>
+</header>
+
+<main id="view" aria-live="polite">
+  <!-- JavaScript が動く前・動かないときも真っ白にしない（原則1） -->
+  <div class="card">読み込んでいます…</div>
+  <noscript><div class="card">この画面を使うには JavaScript をオンにしてください。</div></noscript>
+</main>
+
+<nav class="bar" aria-label="画面の切り替え">
+  <button type="button" data-tab="home"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>ホーム</button>
+  <button type="button" data-tab="log"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V4"/><path d="M4 20h16"/><path d="M8 16l4-5 3 3 5-6"/></svg>記録</button>
+  <button type="button" data-tab="set"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>設定</button>
+</nav>
+<div id="toast" aria-live="assertive"></div>
+
+<script src="config.js"></script>
+<script src="logic.js"></script>
+<script src="tasks.js"></script>
+<script src="demo.js"></script>
+<script src="api.js"></script>
+<script src="app.js"></script>
+<script type="module" src="push.js"></script>
+</body>
+</html>

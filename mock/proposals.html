@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ミズミル ホーム画面 デザイン案</title>
+<style>
+:root{--ok:#1F6B47;--ok-bg:#DDEEE3;--water:#1F6E9C;--water-bg:#DCEBF4;--warn:#7A4F00;--warn-bg:#FBEFD6;--warn-line:#E0B54A;--crit:#B3261E;--crit-bg:#FBE4E1;--fg:#17201B;--muted:#4A574F;
+--font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",system-ui,sans-serif}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font:500 17px/1.6 var(--font);color:var(--fg);background:#E9ECE8}
+.picker{position:sticky;top:0;z-index:20;background:#17201B;color:#fff;padding:8px 10px calc(8px);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.picker b{font-size:13px;opacity:.8;margin-right:2px}
+.picker button{border:0;border-radius:999px;padding:6px 12px;font:700 14px var(--font);background:#3A453F;color:#fff}
+.picker button[aria-pressed=true]{background:#7FD39B;color:#0F2A19}
+.picker .sp{flex-basis:100%;height:0}
+.about{max-width:430px;margin:0 auto;padding:10px 14px 0;font-size:14px;color:var(--muted)}
+.about b{color:var(--fg)}
+.phone{max-width:430px;margin:8px auto 30px;min-height:780px;position:relative;overflow:hidden;padding-bottom:76px}
+@media(min-width:500px){.phone{border-radius:28px;box-shadow:0 6px 30px rgba(0,0,0,.18)}}
+.nav{position:absolute;left:0;right:0;bottom:0;display:flex;border-top:1px solid rgba(0,0,0,.1);background:inherit}
+.nav span{flex:1;text-align:center;padding:10px 0 14px;font-size:13px;font-weight:700;color:var(--muted)}
+.nav span.on{color:var(--ok)}
+.nav i{display:block;width:22px;height:22px;margin:0 auto 2px;border-radius:6px;background:currentColor;opacity:.85}
+.tag{display:inline-block;font-size:13px;font-weight:800;border-radius:999px;padding:1px 10px}
+.tag.ok{background:var(--ok-bg);color:var(--ok)}.tag.crit{background:var(--crit-bg);color:var(--crit)}.tag.water{background:var(--water-bg);color:var(--water)}
+.mbar{position:relative;height:16px;border-radius:999px;background:#E3E7E1;overflow:visible}
+.mbar>i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--water)}
+.mbar.low>i{background:var(--warn-line)}
+.mbar .ln{position:absolute;top:-5px;bottom:-5px;width:3px;background:var(--fg);border-radius:2px}
+.cap{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-top:6px}
+.cap .w{color:var(--warn);font-weight:800}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid rgba(0,0,0,.08);font-size:15px}
+.row:first-child{border-top:0}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn-line)}.dot.crit{background:var(--crit)}
+.row .k{font-weight:800;min-width:5.5em}.row .v{color:var(--muted);flex:1}
+.btn{border:2px solid var(--water);color:var(--water);background:#fff;border-radius:12px;padding:6px 12px;font:800 15px var(--font);white-space:nowrap}
+.btn.solid{background:var(--water);color:#fff;width:100%;padding:12px;font-size:17px;margin-top:10px}
+.alertcard{border-radius:16px;background:var(--crit-bg);border:2px solid var(--crit);padding:14px}
+.phone .alertcard h3{margin:0;font-size:18px;color:var(--crit)}
+.alertcard .big{font-size:24px;font-weight:800}
+.alertcard p{margin:4px 0 0;font-size:15px}
+
+/* ===== 案A 絵日記 ===== */
+.A{background:#FBF6EA}
+.A .hd{display:flex;align-items:center;padding:14px 18px 4px}
+.A .hd h1{margin:0;font-size:20px;color:var(--ok)}
+.A .hd small{margin-left:auto;color:var(--muted);font-size:13px}
+.A .scene{position:relative;margin:6px 14px 0;border-radius:22px;overflow:hidden;background:#E6F0DC}
+.A .scene svg.art{display:block;width:100%;height:auto}
+.A .say{position:absolute;left:12px;right:12px;top:12px;display:flex;gap:8px;align-items:flex-start}
+.A .say svg{width:58px;height:58px;flex:none}
+.A .say .bb{background:#fff;border-radius:16px;padding:8px 12px;font-size:15px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.12);position:relative}
+.A .say .bb:before{content:"";position:absolute;left:-7px;top:18px;border:7px solid transparent;border-right-color:#fff;border-left:0}
+.A .say .bb em{display:block;font-style:normal;font-size:19px;font-weight:900;color:var(--ok)}
+.A.bad .say .bb em{color:var(--crit)}
+.A .say .bb .m2{display:block;font-weight:600;font-size:14px;border-top:1px dashed #ccc;margin-top:4px;padding-top:4px}
+.A .daytitle{display:flex;align-items:baseline;gap:10px;padding:14px 20px 2px}
+.A .daytitle b{font-size:44px;line-height:1;color:var(--ok);font-weight:900}
+.A .daytitle span{font-weight:800}
+.A .daytitle small{display:block;font-size:13px;color:var(--muted);font-weight:600}
+.A .path{margin:8px 20px 0;position:relative;height:66px}
+.A .path .road{position:absolute;left:8px;right:8px;top:18px;height:6px;background:repeating-linear-gradient(90deg,#CBB89A 0 10px,transparent 10px 16px);border-radius:3px}
+.A .path .done{position:absolute;left:8px;top:18px;height:6px;background:var(--ok);border-radius:3px}
+.A .stone{position:absolute;top:8px;transform:translateX(-50%);text-align:center;font-size:12px;font-weight:800;color:var(--muted);white-space:nowrap}
+.A .stone i{display:block;width:26px;height:26px;margin:0 auto 4px;border-radius:50%;background:#fff;border:3px solid #CBB89A}
+.A .stone.past i{background:var(--ok);border-color:var(--ok)}
+.A .stone.now i{background:#FFD866;border-color:#C99A00}
+.A .stone.now{color:var(--fg)}
+.A .here{position:absolute;top:-6px;transform:translateX(-50%);font-size:11px;font-weight:900;background:var(--fg);color:#fff;border-radius:6px;padding:0 5px}
+.A .note{margin:6px 20px 0;background:#fff;border-radius:14px;padding:10px 14px;font-size:15px}
+.A .note b{color:var(--ok)}
+.A .moist{margin:12px 20px 0}
+.A .moist .t{display:flex;justify-content:space-between;align-items:baseline;font-weight:800}
+.A .moist .t b{font-size:30px;color:var(--water)}
+.A.bad .moist .t b{color:var(--warn)}
+.A .moist .mbar{margin-top:6px}
+.A .stat{margin:14px 14px 0;background:#fff;border-radius:16px;padding:4px 14px}
+.A .alertcard{margin:14px 14px 0}
+
+/* ===== 案B ひと言＋リング ===== */
+.B{background:#fff}
+.B .top{padding:18px 20px 6px;display:flex;gap:12px;align-items:center}
+.B .top svg{width:56px;height:56px;flex:none}
+.B .top .lbl{font-size:13px;font-weight:800;color:var(--ok)}
+.B.bad .top .lbl{color:var(--crit)}
+.B .top h2{margin:0;font-size:22px;line-height:1.3;font-weight:900}
+.B .m2{margin:4px 20px 0;font-size:15px;color:var(--muted)}
+.B .ringwrap{position:relative;width:260px;height:260px;margin:12px auto 0}
+.B .ringwrap svg.ring{position:absolute;inset:0}
+.B .ringwrap .in{position:absolute;inset:38px;border-radius:50%;overflow:hidden;background:#EEF5E8;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.B .ringwrap .in svg{width:150px}
+.B .pct{text-align:center;margin-top:-4px}
+.B .pct b{font-size:42px;font-weight:900;color:var(--water);line-height:1}
+.B.bad .pct b{color:var(--warn)}
+.B .pct small{display:block;font-size:14px;color:var(--muted);font-weight:700}
+.B .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 16px 0}
+.B .tile{background:#F3F6F2;border-radius:16px;padding:12px}
+.B .tile .k{font-size:13px;color:var(--muted);font-weight:800}
+.B .tile .v{font-size:20px;font-weight:900;line-height:1.3}
+.B .tile .s{font-size:13px;color:var(--muted)}
+.B .stat{margin:14px 16px 0;padding:0 2px}
+.B .alertcard{margin:14px 16px 0}
+
+/* ===== 案C 今日のタイムライン ===== */
+.C{background:#F2F5F0}
+.C .plant{display:flex;gap:12px;align-items:center;background:#fff;margin:14px 14px 0;border-radius:18px;padding:10px 12px}
+.C .plant .th{width:86px;height:86px;border-radius:14px;overflow:hidden;flex:none;background:#E6F0DC}
+.C .plant .th svg{width:150%;margin-left:-25%;margin-top:-8%}
+.C .plant .nm{font-weight:900;font-size:19px}
+.C .plant .nm b{color:var(--ok);font-size:24px}
+.C .plant .sm{font-size:13px;color:var(--muted)}
+.C .plant .jr{height:8px;border-radius:999px;background:#E3E7E1;margin-top:6px;overflow:hidden}
+.C .plant .jr i{display:block;height:100%;background:var(--ok)}
+.C .talk{display:flex;gap:10px;margin:12px 14px 0;align-items:flex-start}
+.C .talk svg{width:52px;height:52px;flex:none}
+.C .talk .bb{flex:1;background:#fff;border-radius:16px;padding:10px 12px;border:2px solid var(--ok)}
+.C.bad .talk .bb{border-color:var(--crit);background:var(--crit-bg)}
+.C .talk em{font-style:normal;font-weight:900;font-size:18px;color:var(--ok);display:block}
+.C.bad .talk em{color:var(--crit)}
+.C .talk p{margin:2px 0 0;font-size:15px}
+.C h3{margin:16px 20px 4px;font-size:15px;color:var(--muted)}
+.C .tl{margin:0 14px;background:#fff;border-radius:18px;padding:8px 14px 8px 12px}
+.C .ev{display:grid;grid-template-columns:64px 18px 1fr;gap:0 8px;position:relative;padding:8px 0}
+.C .ev .tm{font-size:14px;font-weight:800;text-align:right;color:var(--muted)}
+.C .ev .pin{position:relative}
+.C .ev .pin:before{content:"";position:absolute;left:8px;top:-8px;bottom:-8px;width:2px;background:#D5DDD4}
+.C .ev:first-child .pin:before{top:12px}.C .ev:last-child .pin:before{bottom:calc(100% - 12px)}
+.C .ev .pin i{position:absolute;left:2px;top:6px;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #9AA79F}
+.C .ev.now .pin i{background:var(--ok);border-color:var(--ok);box-shadow:0 0 0 4px var(--ok-bg)}
+.C .ev.water .pin i{border-color:var(--water)}
+.C .ev.bad .pin i{border-color:var(--crit);background:var(--crit)}
+.C .ev .tx b{display:block;font-size:16px}
+.C .ev .tx span{font-size:14px;color:var(--muted)}
+.C .ev .tx .mbar{margin:6px 0 2px;height:12px}
+.C .stat{margin:0 14px;background:#fff;border-radius:18px;padding:2px 14px}
+.C .alertcard{margin:12px 14px 0}
+</style>
+</head>
+<body>
+<div class="picker" role="group" aria-label="案と状態を選ぶ">
+  <b>案</b><button data-d="A">A 絵日記</button><button data-d="B">B ひと言＋リング</button><button data-d="C">C 今日の流れ</button>
+  <span class="sp"></span>
+  <b>状態</b><button data-s="ok">順調</button><button data-s="water">水切れ</button>
+</div>
+<div class="about" id="about"></div>
+<div id="phone"></div>
+<script>
+// 見本データ（tools/design_mock.js の MOCK と同じ値。12/7 10:30 時点）
+const D = {
+  ok:   {bad:false, label:"順調", msg:"土の水分は足りています。今日も放っておいて大丈夫です。", msg2:"", act:"", pct:82, face:"smile"},
+  water:{bad:true,  label:"要確認", msg:"タンクの水がありません。", msg2:"土の水分が開始ラインを下回っています（65%）。水を足すと、今日の16時から水やりします。", act:"タンクに水を足してから、「水を足した」を押してください。水やりは止まっています。", pct:65, face:"worried"}
+};
+const P = {day:19, trig:70, plant:"11/19", thin:13, goal:50, harvestDate:"1/8", harvestLeft:32, seen:"6分前（12/7 10:24）"};
+const ABOUT = {
+  A:"<b>案A 絵日記</b>：絵の中でマスコットがしゃべります。「何日目・道のりのどこにいるか」を一番大きく。機械の話は下の白い欄にまとめます。",
+  B:"<b>案B ひと言＋リング</b>：一番上は一文だけ。真ん中の輪が土の水分で、黒い線が開始ライン。輪の中に双葉の絵。数字で迷わない、すっきり型です。",
+  C:"<b>案C 今日の流れ</b>：「今日、植物と装置に何があって、次に何が起きるか」を時刻の順に並べます。自動で動いていることが伝わりやすい型です。"
+};
+function mascot(face){
+  const f = face==="worried"
+   ? '<circle cx="40" cy="64" r="3.6"/><circle cx="60" cy="64" r="3.6"/><path d="M33 57 L44 53 M67 57 L56 53" fill="none" stroke-width="3"/><path d="M42 78 Q50 71 58 78" fill="none" stroke-width="3.2"/><path d="M76 44 q4 6 0 9 q-4 -3 0 -9z" fill="#9FD4F5" stroke="none"/>'
+   : '<circle cx="40" cy="63" r="3.6"/><circle cx="60" cy="63" r="3.6"/><path d="M42 72 Q50 80 58 72" fill="none" stroke-width="3.2"/>';
+  return '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4 v12" stroke="#3C9A3A" stroke-width="4" stroke-linecap="round"/><path d="M50 9 C42 0 32 3 31 9 C38 13 46 12 50 9z M50 9 C58 0 68 3 69 9 C62 13 54 12 50 9z" fill="#4CAF50"/><path d="M50 15 C40 30 20 48 20 66 A30 30 0 0 0 80 66 C80 48 60 30 50 15z" fill="#2F8FE0"/><path d="M33 52 C34 44 39 38 43 35" stroke="#8CC8F5" stroke-width="5" stroke-linecap="round" fill="none" opacity=".8"/><g fill="#17201B" stroke="#17201B" stroke-linecap="round">'+f+'</g></svg>';
+}
+function sprout(h){ // 鉢から双葉（写真の機能はないので、いつも絵）
+  return '<svg viewBox="0 0 320 '+(h||200)+'" class="art" aria-hidden="true"><rect width="320" height="'+(h||200)+'" fill="#E6F0DC"/><g transform="translate(0,'+((h||200)-200)+')"><path d="M60 120 h200 l-18 70 h-164z" fill="#B5703C"/><rect x="52" y="108" width="216" height="18" rx="6" fill="#C98450"/><ellipse cx="160" cy="112" rx="100" ry="8" fill="#5B3A22"/>'+
+   [[110,0],[160,-6],[210,0]].map(q=>'<g transform="translate('+q[0]+','+(104+q[1])+')"><path d="M0 0 v-30" stroke="#4C8F3A" stroke-width="4" stroke-linecap="round"/><path d="M0 -26 C-6 -42 -26 -44 -30 -34 C-22 -24 -8 -22 0 -26z M0 -26 C6 -42 26 -44 30 -34 C22 -24 8 -22 0 -26z" fill="#6DBE4B"/></g>').join('')+'</g></svg>';
+}
+function mbar(s){ const low = s.pct < P.trig;
+  return '<div class="mbar'+(low?' low':'')+'" role="img" aria-label="土の水分 '+s.pct+'%、開始ライン '+P.trig+'%"><i style="width:'+s.pct+'%"></i><span class="ln" style="left:calc('+P.trig+'% - 1px)"></span></div>'; }
+function roomTxt(s){ const r = s.pct - P.trig; return r<=0 ? '<span class="w">開始ラインを下回っています</span>' : '開始ラインまで あと'+r+'%'; }
+function rows(s, opt){
+  opt = opt||{};
+  let h = '';
+  if(!s.bad) h += '<div class="row"><span class="dot ok"></span><span class="k">水タンク</span><span class="v">残り約1,702mL（85%）・あと約12日分</span><button class="btn">水を足した</button></div>';
+  h += '<div class="row"><span class="dot ok"></span><span class="k">装置</span><span class="v">6分前に連絡・センサー2本とも正常</span></div>';
+  if(!opt.noToday) h += '<div class="row"><span class="dot '+(s.bad?'warn':'ok')+'"></span><span class="k">今日の水やり</span><span class="v">0mL・'+(s.bad?'タンクが空なので止まっています':'土が開始ラインを下回ったら、今日の16時から')+'</span></div>';
+  h += '<div class="row"><span class="dot ok"></span><span class="k">水やり</span><span class="v">自動のみ（6〜9時・16〜18時）</span></div>';
+  return h;
+}
+function tankAlert(s){ if(!s.bad) return '';
+  return '<section class="alertcard" aria-label="水タンク"><h3>水タンク <span class="tag crit">空です</span></h3><div class="big">残り 0 mL（0%）・あと 0 日分</div><p>フロートスイッチが「水なし」を検知しています。水を足してから「水を足した」を押してください。</p><button class="btn solid">水を足した</button></section>'; }
+const nav = '<nav class="nav"><span class="on"><i></i>ホーム</span><span><i></i>記録</span><span><i></i>設定</span></nav>';
+
+const R = {
+A(s){
+  const pos = x => (8 + (100-16) * x / P.goal).toFixed(1);
+  return '<div class="phone A'+(s.bad?' bad':'')+'"><div class="hd"><h1>ミズミル</h1><small>最後の記録 '+P.seen+'</small></div>'+
+   '<div class="scene">'+sprout(230)+'<div class="say">'+mascot(s.face)+'<div class="bb"><em>'+s.label+'</em>'+s.msg+(s.msg2?'<span class="m2">'+s.msg2+'</span>':'')+'</div></div></div>'+
+   (s.bad?tankAlert(s):'')+
+   '<div class="daytitle"><b>'+P.day+'</b><div><span>日目のラディッシュ</span><small>鉢1・種まき '+P.plant+'</small></div></div>'+
+   '<div class="path" role="img" aria-label="種まきから収穫までの道のり。いまは間引きの時期"><div class="road"></div><div class="done" style="width:calc('+((P.day-1)/P.goal*100).toFixed(1)+'% - 16px * '+((P.day-1)/P.goal).toFixed(2)+')"></div>'+
+     '<span class="stone past" style="left:'+pos(0)+'%"><i></i>種まき</span>'+
+     '<span class="stone now" style="left:'+pos(P.thin)+'%"><i></i>間引き</span>'+
+     '<span class="here" style="left:'+pos(P.day-1)+'%">いまここ</span>'+
+     '<span class="stone" style="left:'+pos(P.goal)+'%"><i></i>収穫 '+P.harvestDate+'ごろ</span></div>'+
+   '<div class="note">いまは <b>間引きの時期</b> です。次は収穫まで あと約'+P.harvestLeft+'日。</div>'+
+   '<div class="moist"><div class="t"><span>土の水分</span><b>'+s.pct+'%</b></div>'+mbar(s)+'<div class="cap"><span>'+roomTxt(s)+'</span><span>▲ 開始ライン '+P.trig+'%</span></div></div>'+
+   '<section class="stat">'+rows(s)+'</section>'+nav+'</div>';
+},
+B(s){
+  const r=100, c=2*Math.PI*r, a = s.pct/100*c, tAng = P.trig/100*360-90, tx=130+r*Math.cos(tAng*Math.PI/180), ty=130+r*Math.sin(tAng*Math.PI/180);
+  const tx2=130+(r+16)*Math.cos(tAng*Math.PI/180), ty2=130+(r+16)*Math.sin(tAng*Math.PI/180), tx1=130+(r-16)*Math.cos(tAng*Math.PI/180), ty1=130+(r-16)*Math.sin(tAng*Math.PI/180);
+  const col = s.pct < P.trig ? '#E0B54A' : '#1F6E9C';
+  const head = s.bad ? 'タンクの水がありません' : '今日も放っておいて大丈夫';
+  return '<div class="phone B'+(s.bad?' bad':'')+'"><div class="top">'+mascot(s.face)+'<div><div class="lbl">'+s.label+'</div><h2>'+head+'</h2></div></div>'+
+   '<p class="m2">'+(s.bad? s.msg2+'<br><b style="color:var(--fg)">'+s.act+'</b>' : '土の水分は足りています。')+'</p>'+
+   (s.bad?tankAlert(s):'')+
+   '<div class="ringwrap" role="img" aria-label="土の水分 '+s.pct+'%、開始ライン '+P.trig+'%"><svg class="ring" viewBox="0 0 260 260"><circle cx="130" cy="130" r="'+r+'" fill="none" stroke="#E3E7E1" stroke-width="20"/>'+
+     '<circle cx="130" cy="130" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="20" stroke-linecap="round" stroke-dasharray="'+a.toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 130 130)"/>'+
+     '<line x1="'+tx1.toFixed(1)+'" y1="'+ty1.toFixed(1)+'" x2="'+tx2.toFixed(1)+'" y2="'+ty2.toFixed(1)+'" stroke="#17201B" stroke-width="4" stroke-linecap="round"/></svg>'+
+     '<div class="in">'+sprout(150)+'</div></div>'+
+   '<div class="pct"><b>'+s.pct+'%</b><small>'+(s.pct<P.trig?'開始ライン '+P.trig+'% を下回っています':'土の水分（開始ライン '+P.trig+'% まで あと'+(s.pct-P.trig)+'%）')+'</small></div>'+
+   '<div class="tiles"><div class="tile"><div class="k">ラディッシュ 鉢1</div><div class="v">'+P.day+'日目</div><div class="s">種まき '+P.plant+'</div></div>'+
+     '<div class="tile"><div class="k">いまの作業</div><div class="v">間引きの時期</div><div class="s">収穫まで あと約'+P.harvestLeft+'日</div></div></div>'+
+   '<section class="stat">'+rows(s)+'</section>'+nav+'</div>';
+},
+C(s){
+  const ev = (tm, cls, b, sp, extra) => '<div class="ev '+cls+'"><span class="tm">'+tm+'</span><span class="pin"><i></i></span><div class="tx"><b>'+b+'</b>'+(sp?'<span>'+sp+'</span>':'')+(extra||'')+'</div></div>';
+  return '<div class="phone C'+(s.bad?' bad':'')+'">'+
+   '<div class="plant"><div class="th">'+sprout()+'</div><div style="flex:1"><div class="nm"><b>'+P.day+'</b>日目 ラディッシュ</div><div class="sm">鉢1・種まき '+P.plant+'・収穫 '+P.harvestDate+'ごろ</div><div class="jr" role="img" aria-label="収穫までの道のり"><i style="width:'+Math.round((P.day-1)/P.goal*100)+'%"></i></div></div></div>'+
+   '<div class="talk">'+mascot(s.face)+'<div class="bb"><em>'+s.label+'</em><p>'+s.msg+'</p>'+(s.msg2?'<p>'+s.msg2+'</p>':'')+(s.act?'<p><b>'+s.act+'</b></p>':'')+'</div></div>'+
+   (s.bad?tankAlert(s):'')+
+   '<h3>今日の流れ（12/7）</h3><div class="tl">'+
+     ev('6〜9時','water','朝の水やり時間','水やりなし（0mL）')+
+     ev('10:24','now','いまの土の水分 '+s.pct+'%', '', mbar(s)+'<div class="cap"><span>'+roomTxt(s)+'</span><span>▲ '+P.trig+'%</span></div>')+
+     ev('16〜18時', s.bad?'bad':'water','夕方の水やり時間', s.bad?'タンクが空なので止まっています':'土が開始ラインを下回ったら、自動で120mL')+
+   '</div>'+
+   '<h3>これからの作業</h3><div class="tl">'+
+     ev('いま','now','間引きの時期','本葉が2〜4枚になったら、1か所1本に')+
+     ev('1/8ごろ','','収穫の目安','あと約'+P.harvestLeft+'日')+
+   '</div>'+
+   '<h3>装置とタンク</h3><section class="stat">'+rows(s,{noToday:true})+'</section>'+nav+'</div>';
+}
+};
+let cur = {d:"A", s:"ok"};
+function draw(){
+  document.getElementById('phone').innerHTML = R[cur.d](D[cur.s]);
+  document.getElementById('about').innerHTML = ABOUT[cur.d];
+  document.querySelectorAll('[data-d]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.d===cur.d));
+  document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.s===cur.s));
+  history.replaceState(null,'','#'+cur.d+'-'+cur.s);
+}
+document.querySelector('.picker').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.d) cur.d=b.dataset.d; if(b.dataset.s) cur.s=b.dataset.s; draw(); window.scrollTo(0,0); });
+const m = location.hash.match(/^#([ABC])-(ok|water)$/); if(m) cur={d:m[1],s:m[2]};
+draw();
+</script>
+</body>
+</html>
