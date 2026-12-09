@@ -212,16 +212,13 @@
 
   // ---------------- 3.1 接続・初回 ----------------
   function connectHtml() {
-    const demo = MZDemo.make(now());
     return '<div class="card stack">' +
       '<div style="display:flex;gap:12px;align-items:center">' + mascot("smile", "mascot") +
       '<div><h2>水やり装置につなぎます</h2><div class="sub">合言葉を入れると、あなたの鉢の様子が表示されます。一度入れれば、このスマホが覚えるので次からは入力いりません。</div></div></div>' +
       '<form id="connectForm" class="stack" novalidate><label class="f" id="tokField">合言葉（TOKEN）<input id="tokIn" type="password" autocomplete="current-password" placeholder="16文字以上" aria-describedby="tokErr"></label>' +
       '<div class="ferr" id="tokErr" role="alert">' + esc(S.connectErr || "") + "</div>" +
       '<button class="btn primary" id="tokGo" type="submit">接続する</button><div id="tokBusy"></div></form>' +
-      '<div class="sub small">合言葉は、装置に書きこんだものと同じです。装置に貼った「つなぐ用QR」を iPhone のカメラで読んでも接続できます。</div></div>' +
-      '<div class="demo-ribbon">見本：つなぐと、このような画面になります</div>' +
-      '<div class="demo-wrap" aria-label="見本の画面">' + homeHtml(demo, true) + "</div>";
+      '<div class="sub small">合言葉は、装置に書きこんだものと同じです。つながっている別のスマホで「設定 → 接続 → つなぐ用QRを出す」を押し、そのQRをカメラで読んでも接続できます。</div></div>';
   }
   function afterConnect() {
     const f = $("connectForm");
@@ -524,6 +521,7 @@
       '<div class="sub small">装置の中で決めてあり、アプリからは変えられません。水やりは自動のみです。</div>' +
       '<div class="sub small">' + esc(deviceNote()) + "</div></section>";
     h += '<section class="card stack"><h3>接続</h3><div class="sub">合言葉はこのスマホに保存されています。別の装置につなぐときや、スマホを人に渡すときは解除してください。</div>' +
+      '<button type="button" class="btn secondary" data-act="qr" id="qrBtn">つなぐ用QRを出す</button><div id="qrArea"></div>' +
       '<button type="button" class="btn danger" data-act="logout">接続を解除する</button></section>';
     return h;
   }
@@ -670,6 +668,8 @@
     if (a === "edit") { S.edit = true; render(); window.scrollTo(0, 0); return; }
     if (a === "cancel") { S.edit = false; render(); return; }
     if (a === "del") return delPot(t);
+    if (a === "qr") return showPairQr(t);
+    if (a === "qrhide") { $("qrArea").innerHTML = ""; $("qrBtn").hidden = false; return; }
     if (a === "logout") {
       if (await confirmDialog({ title: "接続を解除しますか？", body: "このスマホから合言葉を消します。次に使うときは、合言葉をもう一度入れてください。装置と記録はそのままです。", ok: "解除する", danger: true })) {
         const ft = window.MZPush && MZPush.currentToken();
@@ -774,9 +774,21 @@
   });
   setInterval(() => { if (S.view === "home" && S.data) render(); }, 60 * 1000);   // 「○分前」を進める
 
+  // ---------------- つなぐ用QR ----------------
+  /** 合言葉入りのURL（…/app/#pair=合言葉）をQRにする。# の後ろはブラウザの外（GitHub のサーバー）に送られない */
+  function pairUrl() { return location.origin + location.pathname + "#pair=" + encodeURIComponent(MZApi.token() || ""); }
+  async function showPairQr(btn) {
+    if (!(await confirmDialog({ title: "つなぐ用QRを出しますか？", body: "このQRには合言葉が入っています。読んだ人は誰でも、この装置の記録を見たり設定を変えたりできます。家族のスマホをつなぐ時だけ使い、写真をSNSなどに載せないでください。", ok: "QRを出す" }))) return;
+    const qr = qrcode(0, "M"); qr.addData(pairUrl()); qr.make();
+    $("qrArea").innerHTML = '<div class="qrbox">' + qr.createSvgTag({ cellSize: 6, margin: 4, scalable: true }) + "</div>" +
+      '<div class="sub small">つなぎたいスマホのカメラでこのQRを読み、出てきたリンクを開くと接続されます。iPhone は、そのあと「共有 → ホーム画面に追加」をしてください。</div>' +
+      '<button type="button" class="btn secondary" data-act="qrhide">QRをしまう</button>';
+    btn.hidden = true;
+  }
+
   // ---------------- はじめに ----------------
-  // つなぐ用QR（…/app/?pair=合言葉）で開いたとき：合言葉を使って接続し、アドレスからは消す
-  const pair = new URLSearchParams(location.search).get("pair");
+  // つなぐ用QR（…/app/#pair=合言葉）で開いたとき：合言葉を使って接続し、アドレスからは消す（古い ?pair= も読む）
+  const pair = new URLSearchParams(location.hash.slice(1)).get("pair") || new URLSearchParams(location.search).get("pair");
   if (pair) history.replaceState(null, "", location.pathname);
   const startTab = new URLSearchParams(location.search).get("tab");
   if (["log", "set"].includes(startTab)) S.view = startTab;
