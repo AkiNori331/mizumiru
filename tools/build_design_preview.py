@@ -10,7 +10,7 @@ extra_css='''
 .scene span{opacity:.8;font-size:13px}
 header.top{padding-top:10px}
 '''
-sc=''.join(f'<script>\n{open(A+f).read()}\n</script>\n' for f in ['logic.js','tasks.js','demo.js'])
+sc=''.join(f'<script>\n{open(A+f).read()}\n</script>\n' for f in ['logic.js','tasks.js','demo.js','vendor/qrcode.js'])
 sc+=f'<script>\n{open(A+"../tools/design_mock.js").read()}\n</script>\n'
 sc+='<script>\n{var s=document.getElementById("scene");s.value=(location.hash||"#ok").slice(1);s.onchange=function(){location.hash=s.value;location.reload()};window.addEventListener("hashchange",function(){location.reload()});}\n</script>\n'
 sc+=f'<script>\n{open(A+"app.js").read()}\n</script>\n'
