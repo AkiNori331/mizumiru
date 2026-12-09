@@ -218,7 +218,10 @@
       '<form id="connectForm" class="stack" novalidate><label class="f" id="tokField">合言葉（TOKEN）<input id="tokIn" type="password" autocomplete="current-password" placeholder="16文字以上" aria-describedby="tokErr"></label>' +
       '<div class="ferr" id="tokErr" role="alert">' + esc(S.connectErr || "") + "</div>" +
       '<button class="btn primary" id="tokGo" type="submit">接続する</button><div id="tokBusy"></div></form>' +
-      '<div class="sub small">合言葉は、装置に書きこんだものと同じです。つながっている別のスマホで「設定 → 接続 → つなぐ用QRを出す」を押し、そのQRをカメラで読んでも接続できます。</div></div>';
+      '<div class="sub small">合言葉は、装置に書きこんだものと同じです。</div>' +
+      '<div class="orline"><span>または</span></div>' +
+      '<button type="button" class="btn secondary" data-act="scan" id="scanBtn">QRを読み取って接続する</button>' +
+      '<div class="sub small">つながっているスマホの「設定 → 接続 → つなぐ用QRを出す」で出したQRや、装置に貼ったQRを読みます。</div><div id="scanArea"></div></div>';
   }
   function afterConnect() {
     const f = $("connectForm");
@@ -668,6 +671,8 @@
     if (a === "edit") { S.edit = true; render(); window.scrollTo(0, 0); return; }
     if (a === "cancel") { S.edit = false; render(); return; }
     if (a === "del") return delPot(t);
+    if (a === "scan") return startScan();
+    if (a === "scanstop") return stopScan("");
     if (a === "qr") return showPairQr(t);
     if (a === "qrhide") { $("qrArea").innerHTML = ""; $("qrBtn").hidden = false; return; }
     if (a === "logout") {
@@ -781,9 +786,66 @@
     if (!(await confirmDialog({ title: "つなぐ用QRを出しますか？", body: "このQRには合言葉が入っています。読んだ人は誰でも、この装置の記録を見たり設定を変えたりできます。家族のスマホをつなぐ時だけ使い、写真をSNSなどに載せないでください。", ok: "QRを出す" }))) return;
     const qr = qrcode(0, "M"); qr.addData(pairUrl()); qr.make();
     $("qrArea").innerHTML = '<div class="qrbox">' + qr.createSvgTag({ cellSize: 6, margin: 4, scalable: true }) + "</div>" +
-      '<div class="sub small">つなぎたいスマホのカメラでこのQRを読み、出てきたリンクを開くと接続されます。iPhone は、そのあと「共有 → ホーム画面に追加」をしてください。</div>' +
+      '<div class="sub small">つなぎたいスマホでミズミルを開き、接続画面の「QRを読み取って接続する」でこのQRを読んでください。iPhone は、先に「共有 → ホーム画面に追加」をして、ホーム画面のミズミルから読むと合言葉がそちらに入ります。</div>' +
       '<button type="button" class="btn secondary" data-act="qrhide">QRをしまう</button>';
     btn.hidden = true;
+  }
+
+  // ---------------- QRの読み取り（接続画面） ----------------
+  // iPhone はホーム画面のアプリと Safari で保存場所が別なので、カメラアプリで読むとホーム画面のアプリには合言葉が入らない。
+  // そのため、アプリの中でカメラを使って読む。読み取りの部品（jsQR）は大きいので、押した時だけ読み込む。
+  let scan = null;
+  function loadJsQR() {
+    if (window.jsQR) return Promise.resolve();
+    return new Promise((ok, ng) => { const sc = document.createElement("script"); sc.src = "vendor/jsQR.js"; sc.onload = ok; sc.onerror = () => ng(new Error("load")); document.head.appendChild(sc); });
+  }
+  /** QRの中身から合言葉を取り出す（…#pair=合言葉 / …?pair=合言葉 / 合言葉そのもの） */
+  function tokenFromQr(text) {
+    const t = String(text || "").trim();
+    const m = /[#?&]pair=([^&#\s]+)/.exec(t);
+    if (m) { try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; } }
+    return /^[\x21-\x7e]{16,}$/.test(t) && !/^https?:/i.test(t) ? t : "";
+  }
+  async function startScan() {
+    const area = $("scanArea"), btn = $("scanBtn");
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { area.innerHTML = '<div class="errbox">このブラウザではカメラが使えません。合言葉を入力してください。</div>'; return; }
+    btn.hidden = true;
+    area.innerHTML = '<div class="scanbox"><video id="scanVideo" playsinline muted></video><i class="scanframe" aria-hidden="true"></i></div>' +
+      '<div class="sub small" id="scanMsg">カメラを準備しています…</div><button type="button" class="btn secondary" data-act="scanstop">やめる</button>';
+    try {
+      const [stream] = await Promise.all([navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false }), loadJsQR()]);
+      const v = $("scanVideo");
+      if (!v) { stream.getTracks().forEach((x) => x.stop()); return; }
+      scan = { stream, canvas: document.createElement("canvas"), raf: 0 };
+      v.srcObject = stream; await v.play();
+      $("scanMsg").textContent = "QRを枠の中に映してください。";
+      scanLoop();
+    } catch (e) {
+      stopScan(e && e.name === "NotAllowedError" ? "カメラの使用が許可されていません。iPhone の「設定 → Safari → カメラ」で許可するか、合言葉を入力してください。" :
+        e && e.message === "load" ? "読み取りの準備ができませんでした。通信を確かめて、もう一度押してください。" : "カメラを起動できませんでした。合言葉を入力してください。");
+    }
+  }
+  function scanLoop() {
+    if (!scan) return;
+    const v = $("scanVideo");
+    if (v && v.readyState >= 2 && v.videoWidth) {
+      const w = Math.min(640, v.videoWidth), h = Math.round(v.videoHeight * w / v.videoWidth), c = scan.canvas;
+      c.width = w; c.height = h;
+      const ctx = c.getContext("2d", { willReadFrequently: true }); ctx.drawImage(v, 0, 0, w, h);
+      const r = jsQR(ctx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: "dontInvert" });
+      if (r && r.data) {
+        const tok = tokenFromQr(r.data);
+        if (tok) { stopScan(""); tryConnect(tok, $("tokBusy"), [$("tokGo")]); return; }
+        $("scanMsg").textContent = "ミズミルのつなぐ用QRではないようです。別のQRを映してください。";
+      }
+    }
+    scan.raf = requestAnimationFrame(scanLoop);
+  }
+  function stopScan(msg) {
+    if (scan) { cancelAnimationFrame(scan.raf); scan.stream.getTracks().forEach((x) => x.stop()); scan = null; }
+    const area = $("scanArea"), btn = $("scanBtn");
+    if (area) area.innerHTML = msg ? '<div class="errbox">' + esc(msg) + "</div>" : "";
+    if (btn) btn.hidden = false;
   }
 
   // ---------------- はじめに ----------------
