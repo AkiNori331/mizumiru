@@ -94,7 +94,13 @@ var MZ = (function () {
     // 困りごとを急ぐ順に並べる（赤 → 黄 → 開始ライン以下）。1つ目を見出しの一言に、2つ目をその下の1行に出す
     var issues = [];
     pots.forEach(function (p) { potIssues(p).forEach(function (x) { x.pot = p.pot; issues.push(x); }); });
-    issues.sort(function (a, b) { return (a.c === "crit" ? 0 : 1) - (b.c === "crit" ? 0 : 1); });
+    // タンク：フロートスイッチが「水なし」でなくても、推定の残りが10%以下なら知らせる（水切れはいつも先頭）
+    var tk = tankInfo(d, nowMs);
+    if (!tk.empty && tk.known && tk.level === "crit") issues.push({ c: "crit", key: "tank",
+      say: tk.remain_ml <= 0 ? "タンクの水が空のようです（推定）" : "タンクの水が残りわずかです（推定 約" + Math.round(tk.remain_ml) + "mL）",
+      act: "タンクに水を足してから、「水を足した」を押してください。" });
+    var rank = function (x) { return (x.key === "water" || x.key === "tank") ? 0 : (x.c === "crit" ? 1 : 2); };
+    issues.sort(function (a, b) { return rank(a) - rank(b); });
     var low = null;
     pots.forEach(function (p) { var h = headroom(p); if (h !== null && h <= SOON_MARGIN && (low === null || h < low.h)) low = { p: p, h: h }; });
     var waterEmpty = issues.some(function (x) { return x.key === "water"; });

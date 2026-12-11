@@ -35,7 +35,7 @@ function status() {
   if (isIOS && !isStandalone()) return { state: "install", text: "ホーム画面に追加すると、通知を受け取れます。" };
   if (!configured()) return { state: "noconfig", text: "通知の設定（Firebase）がまだ入っていません。" };
   if (Notification.permission === "denied") return { state: "denied", text: "通知が拒否されています。iPhone の「設定」→「通知」→「ミズミル」でオンにしてください。" };
-  if (Notification.permission === "granted" && localStorage.getItem(TOKEN_KEY)) return { state: "on", text: "通知はオンです。水切れと、装置・センサーの異常を知らせます。" };
+  if (Notification.permission === "granted" && localStorage.getItem(TOKEN_KEY)) return { state: "on", text: "通知はオンです。タンクの水切れ、土のセンサーの異常、装置から連絡がないときに知らせます。" };
   return { state: "off", text: "通知はオフです。" };
 }
 
