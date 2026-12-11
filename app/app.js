@@ -170,6 +170,10 @@
     w.innerHTML = connected && S.fetchedAt ? "更新 " + esc(hf.format(new Date(S.fetchedAt))) : "";
   }
   function paintNav() {
+    // ログイン画面・エラー画面ではナビは押しても何も起きないので出さない。編集中は誤タップで入力が消えないよう出さない
+    const editing = S.view === "set" && !!S.edit;
+    document.body.classList.toggle("nonav", S.view === "connect" || S.view === "error" || editing);
+    document.body.classList.toggle("editing", editing);
     const tab = S.view === "pot" ? "home" : (S.view === "register" ? S.origin : S.view);
     document.querySelectorAll("nav.bar button").forEach((b) => {
       b.disabled = S.view === "connect" || S.view === "error" || S.view === "register" && S.reg && S.reg.sending;
@@ -213,7 +217,7 @@
   // ---------------- 3.1 接続・初回 ----------------
   function connectHtml() {
     return '<div class="card stack">' +
-      '<div style="display:flex;gap:12px;align-items:center">' + mascot("smile", "mascot") +
+      '<div class="cohead">' + mascot("smile", "mascot") +
       '<div><h2>水やり装置につなぎます</h2><div class="sub">合言葉を入れると、あなたの鉢の様子が表示されます。一度入れれば、このスマホが覚えるので次からは入力いりません。</div></div></div>' +
       '<form id="connectForm" class="stack" novalidate><label class="f" id="tokField">合言葉（TOKEN）<input id="tokIn" type="password" autocomplete="current-password" placeholder="16文字以上" aria-describedby="tokErr"></label>' +
       '<div class="ferr" id="tokErr" role="alert">' + esc(S.connectErr || "") + "</div>" +
@@ -313,13 +317,14 @@
     const tankBad = t.empty || t.level === "crit" || t.level === "warn" || t.level === "unknown";
     const devBad = fr.level !== "fresh" || (l && (MZ.potIssues(p).some((x) => x.key !== "water")));
     let h = "";
-    // タンクはいつも1行。空・少ない時だけ行を目立たせ、「水を足した」ボタンを行の中に出す
+    // タンクはいつも1行。空・少ない時は値を短くして行を目立たせ、「水を足した」は次の行に全幅で出す
     let tv, tc = "ok";
     if (t.empty) { tv = "空です（0mL）"; tc = "crit"; }
     else if (!t.known) { tv = "残りは未登録です"; tc = "warn"; }
-    else { tv = pre + "約" + comma(t.remain_ml) + "mL（" + t.remain_pct + "%）" + (t.days !== null ? "・あと約" + t.days + "日分" : ""); if (tankBad) tc = t.level === "crit" ? "crit" : "warn"; }
-    h += '<section class="srows tankrow ' + (tankBad ? tc : "") + '" aria-label="水タンク">' + srow("水タンク", tv, tc,
-      tankBad && !demo ? '<button type="button" class="btn primary inline mini" data-act="refill">水を足した</button>' : "") + "</section>";
+    else if (tankBad) { tc = t.level === "crit" ? "crit" : "warn"; tv = pre + (t.remain_ml <= 0 ? "空です（約0mL）" : (tc === "crit" ? "残りわずか（約" : "少なめ（約") + comma(t.remain_ml) + "mL）"); }
+    else tv = pre + "約" + comma(t.remain_ml) + "mL（" + t.remain_pct + "%）" + (t.days !== null ? "・あと約" + t.days + "日分" : "");
+    h += '<section class="srows tankrow ' + (tankBad ? tc : "") + '" aria-label="水タンク">' + srow("水タンク", tv, tc) +
+      (tankBad && !demo ? '<button type="button" class="btn primary tankbtn" data-act="refill">水を足した</button>' : "") + "</section>";
     if (devBad) h += deviceHtml(d, s);
     const ml = (d.pots || []).reduce((a, q) => a + (q.today_ml || 0), 0);
     const temp = l && typeof l.temp_c === "number" ? l.temp_c.toFixed(1) + "℃" : "–";
@@ -517,7 +522,7 @@
     }
     const t = d.tank || {};
     h += '<section class="card stack"><h3>水タンクの容量</h3><form id="capForm" class="stack" novalidate><label class="f" id="capField">容量（mL）<input id="capIn" type="number" inputmode="numeric" min="100" max="50000" step="100" value="' + esc(t.cap_ml || 2000) + '"></label>' +
-      '<div class="ferr" id="capErr" role="alert"></div><button class="btn secondary" type="submit" id="capGo">容量を保存する</button><div id="capArea"></div></form>' +
+      '<div class="ferr" id="capErr" role="alert"></div><button class="btn primary" type="submit" id="capGo">容量を保存する</button><div id="capArea"></div></form>' +
       '<div class="sub small">残りの量は「容量 − 水を足してから装置が出した水の合計」で計算した<b>推定</b>です。ポンプの流量の誤差で、実際とずれることがあります。</div></section>';
     h += '<section class="card stack" id="pushCard"><h3>通知</h3><div id="pushBody" class="sub">確認しています…</div><div id="pushArea"></div></section>';
     h += '<section class="card stack"><h3>安全のための上限</h3><div>' + esc(LIMITS) + "。</div>" +
@@ -581,8 +586,10 @@
   function editHtml(p) {
     return '<div class="backrow"><button type="button" class="back" data-act="cancel" aria-label="編集をやめる">' + ICO.back + '</button><h2>鉢' + p.pot + "の設定を編集</h2></div>" +
       '<form class="card stack" id="editForm" novalidate>' + potFields("e", { name: custom(p) ? p.name : "", crop: p.crop, planting_date: p.planting_date, mode: p.mode, constant_ml: p.constant_ml, constant_trigger_pct: p.constant_trigger_pct }) +
-      '<div class="btnrow"><button type="button" class="btn secondary" data-act="cancel">やめる</button><button class="btn primary" type="submit" id="editGo">保存する</button></div><div id="editArea"></div></form>' +
-      '<button type="button" class="btn danger" data-act="del">この鉢を削除する</button><div id="delArea"></div>';
+      '<div id="editArea"></div></form>' +
+      '<button type="button" class="btn danger" data-act="del">この鉢を削除する</button><div id="delArea"></div>' +
+      '<div class="actbar" role="group" aria-label="編集の操作"><div class="btnrow"><button type="button" class="btn secondary" data-act="cancel">やめる</button>' +
+      '<button class="btn primary" type="submit" form="editForm" id="editGo">保存する</button></div></div>';
   }
 
   // ---------------- 3.3 鉢の登録（入力 → 確認 → 完了）----------------
@@ -648,7 +655,7 @@
     if (st.state === "install") h += '<ol style="margin:8px 0 0;padding-left:1.3em"><li>Safari の下にある共有ボタン（四角から矢印）を押す</li><li>「ホーム画面に追加」を押す</li><li>ホーム画面のミズミルのアイコンから開き直す</li></ol>';
     if (st.state === "off") h += '<button type="button" class="btn primary" style="margin-top:10px" data-act="pushon" id="pushOn">通知をオンにする</button>';
     if (st.state === "on") h += '<button type="button" class="btn secondary" style="margin-top:10px" data-act="pushtest" id="pushTest">テスト通知を送る</button>' +
-      '<button type="button" class="link" data-act="pushlocal">この端末だけで表示を試す</button><br><button type="button" class="link" data-act="pushoff">通知をオフにする</button>';
+      '<button type="button" class="btn secondary" style="margin-top:10px" data-act="pushoff">通知をオフにする</button>';
     h += '<div class="sub small" style="margin-top:8px">知らせるのは「タンクの水切れ」「土のセンサーの異常」「装置から連絡がないとき」だけです。水やりのたびには鳴りません。</div>';
     body.innerHTML = h;
     if (area) area.innerHTML = "";

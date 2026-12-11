@@ -94,4 +94,11 @@ test('headroom と dayOf', () => {
   assert.strictEqual(MZ.headroom(pot(null)), null);
   assert.strictEqual(MZ.dayOf(pot(null), NOW), 20);   // 種まきの日 = 1日目
 });
+test('summary: フロートは「水あり」でも推定の残りが0%なら、タンクをいちばん先に出す', () => {
+  const s = MZ.summary(data([pot(L({ soil_diff: true, soil_pct: 60 }))], { tank: { cap_ml: 2000, known: true, remain_ml: 0, remain_pct: 0 } }), NOW);
+  assert.deepStrictEqual([s.state, s.color], ['check', 'crit']);
+  assert.ok(/タンクの水が空のよう/.test(s.msg), s.msg);
+  assert.ok(/センサー2本/.test(s.msg2), s.msg2);
+  assert.ok(/水を足した/.test(s.act));
+});
 console.log('\n' + n + ' 件すべて通過');
