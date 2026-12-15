@@ -343,3 +343,133 @@ details.note[open] summary::after { transform: rotate(90deg); }
 .cohead { display: flex; gap: 10px; align-items: center; }
 .cohead .mascot { width: 56px; height: 56px; }
 .cohead h2 { font-size: clamp(17px, 5.2vw, 21px); white-space: nowrap; }
+
+/* =====================================================================
+   12/15 C 計器（メーター）ダッシュボード（大木さんが3案から選択）
+   暗い背景＋丸いメーター＋パネル。12/8 のトークン（明るい生成り色・Zen Kaku・角丸8px）はここで上書きする。
+   色の役割は変えない：緑＝正常・主要操作／青＝水まわり／黄＝注意／赤＝異常／土色＝成長まわり。
+   暗い背景でも読めるよう、どの色も明るめにしてある。設定の「画面の色」で明るい版にも切り替えられる。
+   ===================================================================== */
+:root {
+  --bg: #0E1511; --surface: #17211B; --fg: #EEF3EF; --muted: #A3B1A8; --line: #2A382F; --track: #26332B;
+  --soil: #E59A62; --soil-bg: rgba(229,154,98,.15);
+  --ok: #4FD38A; --ok-bg: rgba(79,211,138,.15); --on-ok: #0B1A11;
+  --water: #5BBDF5; --water-bg: rgba(91,189,245,.14);
+  --warn: #F4C95D; --warn-bg: rgba(244,201,93,.13); --warn-line: #F4C95D;
+  --crit: #FF7A6E; --crit-bg: rgba(255,122,110,.15);
+  --radish: #F06A97; --spinach: #4CC3D6;
+  --radius: 18px; --radius-in: 12px;
+  --font-head: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", system-ui, sans-serif;
+  --font: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif;
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #F1F4F1; --surface: #FFFFFF; --fg: #16201A; --muted: #56655B; --line: #DCE3DD; --track: #E3E9E4;
+  --soil: #B4551F; --soil-bg: #F3E3D3;
+  --ok: #1F7A4A; --ok-bg: #DDEEE3; --on-ok: #FFFFFF;
+  --water: #1F6E9C; --water-bg: #DCEBF4;
+  --warn: #7A4F00; --warn-bg: #FBEFD6; --warn-line: #E0B54A;
+  --crit: #B3261E; --crit-bg: #FBE4E1;
+  --radish: #C2416C; --spinach: #1F7A8C;
+  color-scheme: light;
+}
+body { background: var(--bg); color: var(--fg); letter-spacing: .01em; }
+
+/* 上の帯：すりガラス */
+header.top { background: color-mix(in srgb, var(--bg) 82%, transparent); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border-bottom: 1px solid var(--line); }
+header.top h1 { color: var(--fg); font-weight: 800; letter-spacing: .1em; font-size: 22px; }
+.reload { background: transparent; border: 1.5px solid var(--line); color: var(--ok); border-radius: 999px; min-height: 40px; font-size: 15px; }
+
+/* カード・パネル */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.moist, .summary .act, .stalebar, .tline, .issues li, .note, details.note, .errbox, .demo-ribbon { border-radius: var(--radius-in); }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+.btn, .back, .potcard .go.more, .opt { border-radius: 14px; }
+.f input, .f select { background-color: var(--bg); border-color: var(--line); border-radius: 12px; }
+.f select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23A3B1A8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); }
+.opt { background: var(--bg); }
+
+/* 主ボタン：明るい緑の上は濃い文字 */
+.btn.primary, .btn.water, .nowtask { background: var(--ok); color: var(--on-ok); }
+.btn.secondary { background: transparent; color: var(--fg); border: 1.5px solid var(--line); }
+.btn.danger { background: transparent; }
+.btn.danger.solid { color: #fff; }
+
+/* 状態カード */
+.summary { border-width: 1px; }
+.summary.ok { border-color: color-mix(in srgb, var(--ok) 55%, var(--line)); }
+.summary.warn { border-color: var(--warn-line); background: color-mix(in srgb, var(--warn) 10%, var(--surface)); }
+.summary.crit { border-color: var(--crit); background: color-mix(in srgb, var(--crit) 12%, var(--surface)); }
+.summary .act { background: color-mix(in srgb, var(--fg) 7%, transparent); }
+.summary .msg2 { border-top-color: var(--line); }
+.summary .label { font-weight: 800; }
+
+/* 鉢のカード：左に丸いメーター、右に名前と日数 */
+.potcard { padding: 16px; gap: 10px; }
+.pgrid { display: flex; align-items: center; gap: 14px; }
+svg.gauge { width: 46%; max-width: 168px; min-width: 130px; height: auto; flex: none; overflow: visible; }
+svg.gauge .gnum { font: 800 44px var(--font); fill: var(--fg); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+svg.gauge .gunit { font-size: 18px; font-weight: 700; fill: var(--muted); }
+svg.gauge .glab { font: 600 12px var(--font); fill: var(--muted); }
+.pinfo { min-width: 0; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.potcard .crop { font-size: 22px; font-weight: 800; letter-spacing: .04em; flex-wrap: nowrap; }
+.pday { color: var(--muted); font-size: 15px; }
+.potcard .room { font-size: 16px; font-weight: 700; color: var(--water); line-height: 1.4; }
+.potcard .room.warn { color: var(--warn); }
+.nowtask { font-size: 15px; padding: 3px 12px; margin-top: 4px; }
+.next { font-size: 15px; } .next b { color: var(--soil); }
+.journey .track { background: var(--track); }
+.journey .track i { background: var(--soil); }
+.journey .mk { color: var(--muted); }
+.journey .mk.past { color: var(--soil); }
+.journey .mk i { background: var(--muted); }
+.potcard .go.more { background: transparent; border: 1.5px solid color-mix(in srgb, var(--ok) 60%, var(--line)); color: var(--ok); }
+
+/* 4つのパネル */
+.dtiles { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.dtile { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; min-height: 118px; overflow: hidden; }
+.dtile.warn { border-color: var(--warn-line); }
+.dtile.crit { border-color: var(--crit); background: color-mix(in srgb, var(--crit) 10%, var(--surface)); }
+.dtile .k { font-size: 14px; color: var(--muted); font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.dtile .k .tag { font-size: 12px; padding: 0 8px; }
+.dtile .pre { font-size: 12px; color: var(--warn); font-weight: 700; }
+.dtile .n { font-size: 30px; font-weight: 800; line-height: 1.15; margin-top: 2px; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.dtile .n small { font-size: 14px; font-weight: 700; color: var(--muted); margin-left: 2px; }
+.dtile .n.ok { color: var(--ok); } .dtile .n.warn { color: var(--warn); } .dtile .n.crit { color: var(--crit); }
+.dtile .s { font-size: 13px; color: var(--muted); line-height: 1.45; margin-top: 2px; }
+.dtile:first-child { padding-right: 46px; }
+.tankg { position: absolute; right: 12px; top: 14px; bottom: 14px; width: 22px; border-radius: 7px; border: 2px solid var(--water); overflow: hidden; }
+.tankg i { position: absolute; left: 0; right: 0; bottom: 0; background: color-mix(in srgb, var(--water) 75%, transparent); }
+.tankg.warn { border-color: var(--warn-line); } .tankg.warn i { background: var(--warn-line); }
+.tankg.crit { border-color: var(--crit); } .tankg.crit i { background: var(--crit); }
+.autonote { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 0 4px; font-size: 14px; color: var(--muted); }
+.autonote .link { font-size: 15px; }
+.link { color: var(--ok); }
+
+/* 鉢の詳細などの共通部品 */
+.bar { background: var(--track); }
+.moist .bar { background: var(--bg); }
+.tag.ok { background: var(--ok-bg); color: var(--ok); }
+.note { background: var(--water-bg); }
+.steps li { border-color: var(--line); }
+.steps li.done { border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
+.back { background: transparent; border-color: var(--line); color: var(--fg); }
+.skel { background: linear-gradient(90deg, var(--surface) 25%, color-mix(in srgb, var(--fg) 8%, var(--surface)) 50%, var(--surface) 75%); background-size: 200% 100%; }
+#toast div { background: color-mix(in srgb, var(--fg) 92%, var(--bg)); color: var(--bg); }
+#toast div.err { background: var(--crit); color: #fff; }
+.modal .box { background: var(--surface); border: 1px solid var(--line); }
+.spin { border-color: var(--water-bg); border-top-color: var(--water); }
+.qrbox { background: #fff; }   /* QRは読み取りやすいよう、白地のまま */
+
+/* 下のタブ：すりガラス */
+nav.bar { background: color-mix(in srgb, var(--bg) 85%, transparent); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border-top: 1px solid var(--line); }
+.actbar { background: color-mix(in srgb, var(--bg) 92%, transparent); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+
+/* 画面の色の切り替え（設定） */
+.seg { display: flex; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 3px; gap: 3px; }
+.seg button { flex: 1; min-height: 44px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-weight: 700; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 0 0 1px var(--line); }
+/* 名前が1文字だけ折り返さないように：メーターを少し小さく、名前は幅に合わせて縮める */
+svg.gauge { width: 42%; min-width: 124px; }
+.potcard .crop { font-size: clamp(17px, 5.4vw, 22px); white-space: nowrap; }
+.pinfo { flex: 1; }

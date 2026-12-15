@@ -6,11 +6,9 @@
 <title>ミズミル デザイン確認</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ミズミル">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#F4F0E6">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@700;900&display=swap">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0E1511">
+<script>try{if(localStorage.getItem("mz_theme")==="light"){document.documentElement.setAttribute("data-theme","light");document.querySelector('meta[name="theme-color"]').setAttribute("content","#F1F4F1");}}catch(e){}</script>
 <style>
 /* style.css  ミズミル アプリB
  * 色の役割は固定（UI仕様メモ 2）：緑＝正常・主要操作／青＝水まわり／黄＝注意／赤＝異常。
@@ -357,6 +355,136 @@ details.note[open] summary::after { transform: rotate(90deg); }
 .cohead { display: flex; gap: 10px; align-items: center; }
 .cohead .mascot { width: 56px; height: 56px; }
 .cohead h2 { font-size: clamp(17px, 5.2vw, 21px); white-space: nowrap; }
+
+/* =====================================================================
+   12/15 C 計器（メーター）ダッシュボード（大木さんが3案から選択）
+   暗い背景＋丸いメーター＋パネル。12/8 のトークン（明るい生成り色・Zen Kaku・角丸8px）はここで上書きする。
+   色の役割は変えない：緑＝正常・主要操作／青＝水まわり／黄＝注意／赤＝異常／土色＝成長まわり。
+   暗い背景でも読めるよう、どの色も明るめにしてある。設定の「画面の色」で明るい版にも切り替えられる。
+   ===================================================================== */
+:root {
+  --bg: #0E1511; --surface: #17211B; --fg: #EEF3EF; --muted: #A3B1A8; --line: #2A382F; --track: #26332B;
+  --soil: #E59A62; --soil-bg: rgba(229,154,98,.15);
+  --ok: #4FD38A; --ok-bg: rgba(79,211,138,.15); --on-ok: #0B1A11;
+  --water: #5BBDF5; --water-bg: rgba(91,189,245,.14);
+  --warn: #F4C95D; --warn-bg: rgba(244,201,93,.13); --warn-line: #F4C95D;
+  --crit: #FF7A6E; --crit-bg: rgba(255,122,110,.15);
+  --radish: #F06A97; --spinach: #4CC3D6;
+  --radius: 18px; --radius-in: 12px;
+  --font-head: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", system-ui, sans-serif;
+  --font: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif;
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #F1F4F1; --surface: #FFFFFF; --fg: #16201A; --muted: #56655B; --line: #DCE3DD; --track: #E3E9E4;
+  --soil: #B4551F; --soil-bg: #F3E3D3;
+  --ok: #1F7A4A; --ok-bg: #DDEEE3; --on-ok: #FFFFFF;
+  --water: #1F6E9C; --water-bg: #DCEBF4;
+  --warn: #7A4F00; --warn-bg: #FBEFD6; --warn-line: #E0B54A;
+  --crit: #B3261E; --crit-bg: #FBE4E1;
+  --radish: #C2416C; --spinach: #1F7A8C;
+  color-scheme: light;
+}
+body { background: var(--bg); color: var(--fg); letter-spacing: .01em; }
+
+/* 上の帯：すりガラス */
+header.top { background: color-mix(in srgb, var(--bg) 82%, transparent); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border-bottom: 1px solid var(--line); }
+header.top h1 { color: var(--fg); font-weight: 800; letter-spacing: .1em; font-size: 22px; }
+.reload { background: transparent; border: 1.5px solid var(--line); color: var(--ok); border-radius: 999px; min-height: 40px; font-size: 15px; }
+
+/* カード・パネル */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.moist, .summary .act, .stalebar, .tline, .issues li, .note, details.note, .errbox, .demo-ribbon { border-radius: var(--radius-in); }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+.btn, .back, .potcard .go.more, .opt { border-radius: 14px; }
+.f input, .f select { background-color: var(--bg); border-color: var(--line); border-radius: 12px; }
+.f select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23A3B1A8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); }
+.opt { background: var(--bg); }
+
+/* 主ボタン：明るい緑の上は濃い文字 */
+.btn.primary, .btn.water, .nowtask { background: var(--ok); color: var(--on-ok); }
+.btn.secondary { background: transparent; color: var(--fg); border: 1.5px solid var(--line); }
+.btn.danger { background: transparent; }
+.btn.danger.solid { color: #fff; }
+
+/* 状態カード */
+.summary { border-width: 1px; }
+.summary.ok { border-color: color-mix(in srgb, var(--ok) 55%, var(--line)); }
+.summary.warn { border-color: var(--warn-line); background: color-mix(in srgb, var(--warn) 10%, var(--surface)); }
+.summary.crit { border-color: var(--crit); background: color-mix(in srgb, var(--crit) 12%, var(--surface)); }
+.summary .act { background: color-mix(in srgb, var(--fg) 7%, transparent); }
+.summary .msg2 { border-top-color: var(--line); }
+.summary .label { font-weight: 800; }
+
+/* 鉢のカード：左に丸いメーター、右に名前と日数 */
+.potcard { padding: 16px; gap: 10px; }
+.pgrid { display: flex; align-items: center; gap: 14px; }
+svg.gauge { width: 46%; max-width: 168px; min-width: 130px; height: auto; flex: none; overflow: visible; }
+svg.gauge .gnum { font: 800 44px var(--font); fill: var(--fg); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+svg.gauge .gunit { font-size: 18px; font-weight: 700; fill: var(--muted); }
+svg.gauge .glab { font: 600 12px var(--font); fill: var(--muted); }
+.pinfo { min-width: 0; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.potcard .crop { font-size: 22px; font-weight: 800; letter-spacing: .04em; flex-wrap: nowrap; }
+.pday { color: var(--muted); font-size: 15px; }
+.potcard .room { font-size: 16px; font-weight: 700; color: var(--water); line-height: 1.4; }
+.potcard .room.warn { color: var(--warn); }
+.nowtask { font-size: 15px; padding: 3px 12px; margin-top: 4px; }
+.next { font-size: 15px; } .next b { color: var(--soil); }
+.journey .track { background: var(--track); }
+.journey .track i { background: var(--soil); }
+.journey .mk { color: var(--muted); }
+.journey .mk.past { color: var(--soil); }
+.journey .mk i { background: var(--muted); }
+.potcard .go.more { background: transparent; border: 1.5px solid color-mix(in srgb, var(--ok) 60%, var(--line)); color: var(--ok); }
+
+/* 4つのパネル */
+.dtiles { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.dtile { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; min-height: 118px; overflow: hidden; }
+.dtile.warn { border-color: var(--warn-line); }
+.dtile.crit { border-color: var(--crit); background: color-mix(in srgb, var(--crit) 10%, var(--surface)); }
+.dtile .k { font-size: 14px; color: var(--muted); font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.dtile .k .tag { font-size: 12px; padding: 0 8px; }
+.dtile .pre { font-size: 12px; color: var(--warn); font-weight: 700; }
+.dtile .n { font-size: 30px; font-weight: 800; line-height: 1.15; margin-top: 2px; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.dtile .n small { font-size: 14px; font-weight: 700; color: var(--muted); margin-left: 2px; }
+.dtile .n.ok { color: var(--ok); } .dtile .n.warn { color: var(--warn); } .dtile .n.crit { color: var(--crit); }
+.dtile .s { font-size: 13px; color: var(--muted); line-height: 1.45; margin-top: 2px; }
+.dtile:first-child { padding-right: 46px; }
+.tankg { position: absolute; right: 12px; top: 14px; bottom: 14px; width: 22px; border-radius: 7px; border: 2px solid var(--water); overflow: hidden; }
+.tankg i { position: absolute; left: 0; right: 0; bottom: 0; background: color-mix(in srgb, var(--water) 75%, transparent); }
+.tankg.warn { border-color: var(--warn-line); } .tankg.warn i { background: var(--warn-line); }
+.tankg.crit { border-color: var(--crit); } .tankg.crit i { background: var(--crit); }
+.autonote { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 0 4px; font-size: 14px; color: var(--muted); }
+.autonote .link { font-size: 15px; }
+.link { color: var(--ok); }
+
+/* 鉢の詳細などの共通部品 */
+.bar { background: var(--track); }
+.moist .bar { background: var(--bg); }
+.tag.ok { background: var(--ok-bg); color: var(--ok); }
+.note { background: var(--water-bg); }
+.steps li { border-color: var(--line); }
+.steps li.done { border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
+.back { background: transparent; border-color: var(--line); color: var(--fg); }
+.skel { background: linear-gradient(90deg, var(--surface) 25%, color-mix(in srgb, var(--fg) 8%, var(--surface)) 50%, var(--surface) 75%); background-size: 200% 100%; }
+#toast div { background: color-mix(in srgb, var(--fg) 92%, var(--bg)); color: var(--bg); }
+#toast div.err { background: var(--crit); color: #fff; }
+.modal .box { background: var(--surface); border: 1px solid var(--line); }
+.spin { border-color: var(--water-bg); border-top-color: var(--water); }
+.qrbox { background: #fff; }   /* QRは読み取りやすいよう、白地のまま */
+
+/* 下のタブ：すりガラス */
+nav.bar { background: color-mix(in srgb, var(--bg) 85%, transparent); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border-top: 1px solid var(--line); }
+.actbar { background: color-mix(in srgb, var(--bg) 92%, transparent); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+
+/* 画面の色の切り替え（設定） */
+.seg { display: flex; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 3px; gap: 3px; }
+.seg button { flex: 1; min-height: 44px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-weight: 700; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 0 0 1px var(--line); }
+/* 名前が1文字だけ折り返さないように：メーターを少し小さく、名前は幅に合わせて縮める */
+svg.gauge { width: 42%; min-width: 124px; }
+.potcard .crop { font-size: clamp(17px, 5.4vw, 22px); white-space: nowrap; }
+.pinfo { flex: 1; }
 
 /* デザイン確認用の切り替え（本番にはない） */
 .scene{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;background:#17201B;color:#fff;font-size:14px}
@@ -3538,42 +3666,71 @@ window.MZPush = (function () {
     }
     const tag = demo ? "div" : "button";
     return "<" + tag + (demo ? "" : ' type="button" data-pot="' + p.pot + '"') + ' class="card potcard" aria-label="' + esc(title(p)) + 'の育ち方を見る">' +
-      '<div class="crop"><span class="dot ' + esc(p.crop) + '"></span>' + esc(title(p)) + "<small>鉢" + p.pot + "・" + day + "日目</small></div>" +
-      (nowTask ? '<div class="nowtask">' + esc(nowTask) + "</div>" : "") +
+      '<div class="pgrid">' + gaugeSvg(pct, trig, roomCls, past) +
+      '<div class="pinfo"><div class="crop"><span class="dot ' + esc(p.crop) + '"></span>' + esc(title(p)) + "</div>" +
+      '<div class="pday">鉢' + p.pot + "・" + day + "日目</div>" +
+      '<div class="room ' + roomCls + '">' + esc(roomTxt) + "</div>" +
+      (nowTask ? '<div class="nowtask">' + esc(nowTask) + "</div>" : "") + "</div></div>" + oneSensorNote(l) +
       (next ? '<div class="next">次の節目：<b>' + esc(next) + "</b></div>" : "") +
       (goal ? '<div class="journey" role="img" aria-label="種まきから収穫まで ' + prog + '%"><div class="track"><i style="width:' + prog + '%"></i></div>' + '<span class="mk past" style="left:0%"><i></i>種まき</span>' + marks.replace(">収穫<", ">収穫（" + goal + "日〜）<") + "</div>" : "") +
-      '<div class="moist"><div class="mhead"><span>' + esc(past ? "最後の記録では 土の水分" : "土の水分") + '</span><span class="mval">' + (pct === null ? "–" : pct) + "<small>%</small></span></div>" +
-      '<div class="bar" role="img" aria-label="土の水分 ' + (pct === null ? "不明" : pct + "%") + "、開始ライン " + trig + '%"><i style="width:' + (pct || 0) + '%"></i><span class="line" style="left:calc(' + trig + '% - 1px)"></span></div>' +
-      '<div class="bar-cap"><span class="room ' + roomCls + '">' + esc(roomTxt) + "</span><span>▲ 開始ライン " + trig + "%</span></div>" + oneSensorNote(l) + "</div>" +
       (demo ? "" : '<div class="go more">育ち方と作業の目安を見る' + ICO.next + "</div>") + "</" + tag + ">";
   }
-  /** タンクの行と、その下の細いステータス行。異常なものだけカードに昇格させる。
-   *  古いデータの時は、同じ欄の数値すべてに「最後の記録では」を付ける */
+  /** 土の水分の丸いメーター（12/15 C 計器ダッシュボード）。270度の弧＋開始ラインの目盛り。
+   *  色は 青＝水まわり、開始ラインに近い・下回ったら 黄。数字と文字も必ず添える */
+  function gaugeSvg(pct, trig, cls, past) {
+    const C = 2 * Math.PI * 66, arc = C * 0.75, v = pct === null ? 0 : Math.max(0, Math.min(100, pct));
+    const col = cls === "warn" ? "var(--warn-line)" : "var(--water)";
+    const rot = 225 + 2.7 * Math.max(0, Math.min(100, trig));
+    return '<svg class="gauge" viewBox="0 0 160 160" role="img" aria-label="' + (past ? "最後の記録では " : "") + "土の水分 " + (pct === null ? "不明" : pct + "%") + "、開始ライン " + trig + '%">' +
+      '<circle cx="80" cy="80" r="66" fill="none" style="stroke:var(--track)" stroke-width="14" stroke-linecap="round" stroke-dasharray="' + arc.toFixed(1) + " " + C.toFixed(1) + '" transform="rotate(135 80 80)"/>' +
+      (v > 0 ? '<circle cx="80" cy="80" r="66" fill="none" style="stroke:' + col + '" stroke-width="14" stroke-linecap="round" stroke-dasharray="' + (arc * v / 100).toFixed(1) + " " + C.toFixed(1) + '" transform="rotate(135 80 80)"/>' : "") +
+      '<line x1="80" y1="4" x2="80" y2="26" style="stroke:var(--fg)" stroke-width="3.5" stroke-linecap="round" transform="rotate(' + rot.toFixed(1) + ' 80 80)"/>' +
+      '<text x="80" y="86" text-anchor="middle" class="gnum">' + (pct === null ? "–" : pct) + '<tspan class="gunit">%</tspan></text>' +
+      '<text x="80" y="110" text-anchor="middle" class="glab">' + (past ? "最後の記録" : "土の水分") + "</text>" +
+      '<text x="80" y="152" text-anchor="middle" class="glab">▲ 開始ライン' + trig + "%</text></svg>";
+  }
+  /** 鉢の下の4つのパネル（水タンク・今日の水やり・気温・装置）。12/15 C 計器ダッシュボード。
+   *  異常なパネルは枠の色＋文字で目立たせ、タンクが少ない時は「水を足した」を全幅で出す。
+   *  古いデータの時は、数値に「最後の記録では」を付ける */
   function statusHtml(d, s, demo) {
     const t = MZ.tankInfo(d, now()), fr = s.fresh, p = (d.pots || [])[0], l = p && p.latest, past = isPast(d);
-    const pre = past ? "最後の記録では " : "";
+    const pre = past ? "最後の記録では" : "";
     const tankBad = t.empty || t.level === "crit" || t.level === "warn" || t.level === "unknown";
     const devBad = fr.level !== "fresh" || (l && (MZ.potIssues(p).some((x) => x.key !== "water")));
-    let h = "";
-    // タンクはいつも1行。空・少ない時は値を短くして行を目立たせ、「水を足した」は次の行に全幅で出す
-    let tv, tc = "ok";
-    if (t.empty) { tv = "空です（0mL）"; tc = "crit"; }
-    else if (!t.known) { tv = "残りは未登録です"; tc = "warn"; }
-    else if (tankBad) { tc = t.level === "crit" ? "crit" : "warn"; tv = pre + (t.remain_ml <= 0 ? "空です（約0mL）" : (tc === "crit" ? "残りわずか（約" : "少なめ（約") + comma(t.remain_ml) + "mL）"); }
-    else tv = pre + "約" + comma(t.remain_ml) + "mL（" + t.remain_pct + "%）" + (t.days !== null ? "・あと約" + t.days + "日分" : "");
-    h += '<section class="srows tankrow ' + (tankBad ? tc : "") + '" aria-label="水タンク">' + srow("水タンク", tv, tc) +
-      (tankBad && !demo ? '<button type="button" class="btn primary tankbtn" data-act="refill">水を足した</button>' : "") + "</section>";
-    if (devBad) h += deviceHtml(d, s);
+    // 水タンク
+    let tn, ts, tc = "";
+    if (t.empty) { tn = "空"; ts = "フロートが「水なし」"; tc = "crit"; }
+    else if (!t.known) { tn = "–"; ts = "残りは未登録です"; tc = "warn"; }
+    else {
+      tn = t.remain_pct + '<small>%</small>';
+      ts = "約" + comma(t.remain_ml) + "mL" + (t.days !== null ? "<br>あと約" + t.days + "日分" : "");
+      if (tankBad) tc = t.level === "crit" ? "crit" : "warn";
+    }
+    const tword = t.empty ? "空です" : !t.known ? "未登録" : tc === "crit" ? "残りわずか" : tc === "warn" ? "少なめ" : "";
+    const fill = t.empty ? 0 : (t.remain_pct || 0);
+    let h = '<section class="dtiles" aria-label="今日のこと">';
+    h += '<div class="dtile ' + tc + '"><div class="k">水タンク' + (tword ? '<span class="tag ' + (tc || "warn") + '">' + tword + "</span>" : "") + "</div>" +
+      (pre ? '<div class="pre">' + pre + "</div>" : "") + '<div class="n">' + tn + '</div><div class="s">' + ts + "</div>" +
+      '<div class="tankg ' + tc + '" role="img" aria-label="タンク残量 ' + (t.known && !t.empty ? t.remain_pct + "%" : t.empty ? "0%" : "不明") + '"><i style="height:' + fill + '%"></i></div></div>';
+    // 今日の水やり
     const ml = (d.pots || []).reduce((a, q) => a + (q.today_ml || 0), 0);
-    const temp = l && typeof l.temp_c === "number" ? l.temp_c.toFixed(1) + "℃" : "–";
     const below = (d.pots || []).some((q) => { const r = MZ.headroom(q); return r !== null && r <= 0; });
-    const nextTxt = t.empty ? "タンクが空なので止まっています" : (below ? "次は" + MZ.nextWindowText(now()) : "土が開始ラインを下回ったら、" + MZ.nextWindowText(now()));
-    let rows = srow("今日の水やり", pre + comma(ml) + "mL・" + (past ? "いまの様子は分かりません" : nextTxt), t.empty || past ? "warn" : "ok");
-    rows += srow("気温", pre + temp, "ok");
-    if (!devBad) rows += srow("装置", MZ.relTime(fr.last, now()) + "に連絡・センサー2本とも正常", "ok");
-    rows += srow("水やり", "自動のみ（" + MZ.windowsText() + "）", "ok");
-    if (!tankBad && !demo) rows += '<div class="srow"><span class="sv">タンクに水を足したら押してください</span><button type="button" class="link small" data-act="refill">水を足した</button></div>';
-    return h + '<section class="srows" aria-label="今日のこと">' + rows + "</section>" + (demo ? "" : '<div id="tankArea"></div>');
+    const nextTxt = t.empty ? "タンクが空なので止まっています" : past ? "いまの様子は分かりません" : (below ? "次は" + MZ.nextWindowText(now()) : "開始ラインを下回ったら、" + MZ.nextWindowText(now()));
+    h += '<div class="dtile ' + (t.empty || past ? "warn" : "") + '"><div class="k">今日の水やり</div>' + (pre ? '<div class="pre">' + pre + "</div>" : "") +
+      '<div class="n">' + comma(ml) + '<small>mL</small></div><div class="s">' + esc(nextTxt) + "</div></div>";
+    // 気温
+    const temp = l && typeof l.temp_c === "number" ? l.temp_c.toFixed(1) + "<small>℃</small>" : "–";
+    h += '<div class="dtile"><div class="k">気温</div>' + (pre ? '<div class="pre">' + pre + "</div>" : "") + '<div class="n">' + temp + '</div><div class="s">装置のまわりの気温</div></div>';
+    // 装置
+    const dn = fr.level === "offline" || fr.level === "none" ? ["連絡なし", "crit"] : fr.level === "stale" ? ["遅れ", "warn"] : devBad ? ["要確認", "warn"] : ["正常", "ok"];
+    h += '<div class="dtile ' + (dn[1] === "ok" ? "" : dn[1]) + '"><div class="k">装置</div><div class="n ' + dn[1] + '">' + dn[0] + "</div>" +
+      '<div class="s">' + (fr.last ? esc(MZ.relTime(fr.last, now())) + "に連絡" : "まだ連絡がありません") + (l && l.soil_state === "BOTH" && !past ? "<br>センサー2本とも正常" : "") + "</div></div>";
+    h += "</section>";
+    if (tankBad && !demo) h += '<button type="button" class="btn primary tankbtn" data-act="refill">水を足した</button>';
+    if (devBad) h += deviceHtml(d, s);
+    h += '<div class="autonote"><span>水やりは自動のみ（' + esc(MZ.windowsText()) + "）</span>" +
+      (!tankBad && !demo ? '<button type="button" class="link small" data-act="refill">水を足した</button>' : "") + "</div>";
+    return h + (demo ? "" : '<div id="tankArea"></div>');
   }
   const srow = (k, v, c, extra) => '<div class="srow"><span class="sdot ' + c + '" aria-hidden="true"></span><span class="sk">' + esc(k) + '</span><span class="sv">' + esc(v) + "</span>" + (extra || "") + "</div>";
 
@@ -3681,23 +3838,23 @@ window.MZPush = (function () {
     const end = now(), start = end - 72 * 3600 * 1000;
     const X = (t) => L + (t - start) / (end - start) * pw, Y = (v) => T + (100 - v) / 100 * ph;
     let s = '<svg class="ch" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="土の水分の推移グラフ（直近3日）">';
-    [0, 50, 100].forEach((v) => { s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="#D5DDD4"/><text x="' + (L - 6) + '" y="' + (Y(v) + 5) + '" text-anchor="end">' + v + "%</text>"; });
+    [0, 50, 100].forEach((v) => { s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" style="stroke:var(--line)"/><text x="' + (L - 6) + '" y="' + (Y(v) + 5) + '" text-anchor="end">' + v + "%</text>"; });
     for (let i = 0; i <= 3; i++) { const t = start + i * 24 * 3600 * 1000; s += '<text x="' + X(t) + '" y="' + (H - 6) + '" text-anchor="' + (i === 0 ? "start" : i === 3 ? "end" : "middle") + '">' + esc(fmt(t).replace(/\s.*/, "")) + "</text>"; }
-    if (opt.thresh != null) s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(opt.thresh) + '" y2="' + Y(opt.thresh) + '" stroke="#17201B" stroke-width="1.6" stroke-dasharray="6 4"/><text x="' + (W - R) + '" y="' + (Y(opt.thresh) + 16) + '" text-anchor="end" style="fill:#17201B;font-weight:700">開始ライン ' + Math.round(opt.thresh) + "%</text>";
+    if (opt.thresh != null) s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(opt.thresh) + '" y2="' + Y(opt.thresh) + '" style="stroke:var(--fg)" stroke-width="1.6" stroke-dasharray="6 4"/><text x="' + (W - R) + '" y="' + (Y(opt.thresh) + 16) + '" text-anchor="end" style="fill:var(--fg);font-weight:700">開始ライン ' + Math.round(opt.thresh) + "%</text>";
     list.forEach((p) => {
       const pts = ((d.series || {})[p.pot] || []).filter((r) => { const t = Date.parse(r[0]); return t >= start && t <= end; });
-      const col = opt.thresh != null ? "#1F6E9C" : (p.crop === "spinach" ? "#1F7A8C" : "#C2416C");
+      const col = opt.thresh != null ? "var(--water)" : (p.crop === "spinach" ? "var(--spinach)" : "var(--radish)");
       if (opt.marks) (d.waterings || []).filter((w) => w.pot === p.pot && Date.parse(w.ts) >= start).forEach((w) => {
         const x = X(Date.parse(w.ts));
-        s += '<line x1="' + x + '" x2="' + x + '" y1="' + (T - 2) + '" y2="' + (T + ph) + '" stroke="#1F6E9C" stroke-width="1.2" opacity=".35"/>' +
-          '<path transform="translate(' + (x - 6) + "," + (T - 22) + ')" d="M6 0 C6 0 0 8 0 12 A6 6 0 0 0 12 12 C12 8 6 0 6 0z" fill="#2F8FE0"><title>' + esc(fmt(w.ts)) + " " + Math.round(w.ml) + "mL</title></path>";
+        s += '<line x1="' + x + '" x2="' + x + '" y1="' + (T - 2) + '" y2="' + (T + ph) + '" style="stroke:var(--water)" stroke-width="1.2" opacity=".35"/>' +
+          '<path transform="translate(' + (x - 6) + "," + (T - 22) + ')" d="M6 0 C6 0 0 8 0 12 A6 6 0 0 0 12 12 C12 8 6 0 6 0z" style="fill:var(--water)"><title>' + esc(fmt(w.ts)) + " " + Math.round(w.ml) + "mL</title></path>";
       });
       if (!pts.length) return;
       const path = pts.map((r, i) => (i ? "L" : "M") + X(Date.parse(r[0])).toFixed(1) + " " + Y(r[1]).toFixed(1)).join("");
-      s += '<path d="' + path + '" fill="none" stroke="' + col + '" stroke-width="3.5" stroke-linejoin="round"' + (opt.thresh == null && p.mode === "constant" ? ' stroke-dasharray="7 4"' : "") + "/>";
+      s += '<path d="' + path + '" fill="none" style="stroke:' + col + '" stroke-width="3.5" stroke-linejoin="round"' + (opt.thresh == null && p.mode === "constant" ? ' stroke-dasharray="7 4"' : "") + "/>";
       // いちばん新しい点に「水分の%」を添える（mL と混ざらないように、単位は必ず %）
       const lp = pts[pts.length - 1], lx = X(Date.parse(lp[0])), ly = Y(lp[1]);
-      s += '<circle cx="' + lx.toFixed(1) + '" cy="' + ly.toFixed(1) + '" r="5" fill="' + col + '" stroke="#fff" stroke-width="2"/>' +
+      s += '<circle cx="' + lx.toFixed(1) + '" cy="' + ly.toFixed(1) + '" r="5" style="fill:' + col + ';stroke:var(--surface)" stroke-width="2"/>' +
         '<text x="' + (lx - 8).toFixed(1) + '" y="' + (ly - 10).toFixed(1) + '" text-anchor="end" style="fill:' + col + ';font-weight:800;font-size:15px">水分 ' + Math.round(lp[1]) + "%</text>";
     });
     if (!list.some((p) => ((d.series || {})[p.pot] || []).length)) s += '<text x="' + (W / 2) + '" y="' + (H / 2) + '" text-anchor="middle" style="font-size:16px">まだデータがありません（装置の記録が届くと線が出ます）</text>';
@@ -3762,6 +3919,11 @@ window.MZPush = (function () {
     h += '<section class="card stack"><h3>水タンクの容量</h3><form id="capForm" class="stack" novalidate><label class="f" id="capField">容量（mL）<input id="capIn" type="number" inputmode="numeric" min="100" max="50000" step="100" value="' + esc(t.cap_ml || 2000) + '"></label>' +
       '<div class="ferr" id="capErr" role="alert"></div><button class="btn primary" type="submit" id="capGo">容量を保存する</button><div id="capArea"></div></form>' +
       '<div class="sub small">残りの量は「容量 − 水を足してから装置が出した水の合計」で計算した<b>推定</b>です。ポンプの流量の誤差で、実際とずれることがあります。</div></section>';
+    const th = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+    h += '<section class="card stack"><h3>画面の色</h3><div class="seg" role="group" aria-label="画面の色">' +
+      '<button type="button" data-act="theme" data-v="dark" aria-pressed="' + (th === "dark") + '">暗い（標準）</button>' +
+      '<button type="button" data-act="theme" data-v="light" aria-pressed="' + (th === "light") + '">明るい</button></div>' +
+      '<div class="sub small">明るい場所や日なたでは「明るい」が見やすいです。このスマホに保存されます。</div></section>';
     h += '<section class="card stack" id="pushCard"><h3>通知</h3><div id="pushBody" class="sub">確認しています…</div><div id="pushArea"></div></section>';
     h += '<section class="card stack"><h3>安全のための上限</h3><div>' + esc(LIMITS) + "。</div>" +
       '<div class="sub small">装置の中で決めてあり、アプリからは変えられません。水やりは自動のみです。</div>' +
@@ -3900,6 +4062,14 @@ window.MZPush = (function () {
   }
   window.addEventListener("mzpush-ready", () => { if (S.view === "set") paintPush(); });
 
+  /** 画面の色（暗い＝標準／明るい）。index.html の先頭でも同じ値を読み、開いた瞬間のちらつきを防ぐ */
+  function setTheme(v) {
+    const light = v === "light";
+    if (light) document.documentElement.setAttribute("data-theme", "light"); else document.documentElement.removeAttribute("data-theme");
+    try { localStorage.setItem("mz_theme", light ? "light" : "dark"); } catch (e) { /* 保存できなくても表示は切り替える */ }
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", light ? "#F1F4F1" : "#0E1511");
+  }
+
   // ---------------- 操作 ----------------
   document.addEventListener("click", async (e) => {
     const t = e.target.closest("[data-tab],[data-go],[data-pot],[data-act],[data-task],[data-setpot]");
@@ -3911,6 +4081,7 @@ window.MZPush = (function () {
     if (t.hasAttribute("data-task")) return markTask(t);
     const a = t.getAttribute("data-act");
     if (a === "retry") return load();
+    if (a === "theme") { setTheme(t.getAttribute("data-v")); return render(); }
     if (a === "relogin") return logout("");
     if (a === "refill") return refill(t);
     if (a === "edit") { S.edit = true; render(); window.scrollTo(0, 0); return; }
