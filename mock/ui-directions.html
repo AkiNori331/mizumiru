@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ミズミル UIデザインの方向 3案（見比べ用）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@700;900&display=swap">
+<style>
+/* ===== 見比べページの外枠（アプリには入らない） ===== */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#2A2F2B;color:#fff;font:500 15px/1.6 "Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif}
+.pick{position:sticky;top:0;z-index:50;background:#17201B;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pick b{font-size:13px;opacity:.75;margin-right:4px}
+.pick button{border:0;border-radius:999px;padding:7px 13px;font:700 14px inherit;font-family:inherit;background:#3A453F;color:#fff}
+.pick button[aria-pressed=true]{background:#7FD39B;color:#0F2A19}
+.pick .dk{margin-left:auto;background:#000;border:1px solid #555}
+.wrap{display:flex;gap:28px;justify-content:center;align-items:flex-start;padding:18px 12px 40px;flex-wrap:wrap}
+.col{width:390px;max-width:100%}
+.col h2{margin:0 0 4px;font-size:18px}
+.col p.lead{margin:0 0 10px;font-size:13.5px;opacity:.85;min-height:3.2em}
+.phone{position:relative;width:390px;max-width:100%;height:844px;border-radius:44px;overflow:hidden;box-shadow:0 0 0 10px #0B0D0C,0 20px 50px rgba(0,0,0,.5)}
+.screen{position:absolute;inset:0;overflow-y:auto;display:flex;flex-direction:column;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+.screen>*{flex:none}
+.screen>.tab{margin-top:auto!important}
+.screen>.tab::before{content:"";position:absolute;left:0;right:0;top:-24px;height:24px}
+.sb{position:sticky;top:0;z-index:20;height:47px;display:flex;justify-content:space-between;align-items:center;padding:6px 30px 0 36px;font:600 16px -apple-system,system-ui,sans-serif}
+.sb i{font-style:normal;letter-spacing:1px;font-size:13px}
+@media (max-width:520px){
+  .wrap{padding:0;gap:0}
+  .col{width:100%}
+  .col h2,.col p.lead{padding:0 14px}
+  .col h2{margin-top:12px}
+  .phone{width:100%;height:calc(100vh - 150px);min-height:620px;border-radius:0;box-shadow:none}
+  .col:not(.on){display:none}
+  .sb{display:none}
+  .A .nb,.B .nb{top:0!important}
+  .phone{height:calc(100vh - 120px)}
+}
+.notes{max-width:1240px;margin:0 auto;padding:0 16px 60px}
+.notes table{width:100%;border-collapse:collapse;font-size:14px;background:#1E2420;border-radius:10px;overflow:hidden}
+.notes th,.notes td{padding:9px 10px;border-bottom:1px solid #333B36;text-align:left;vertical-align:top}
+.notes th{background:#17201B;font-size:13px}
+.notes .rec{color:#7FD39B;font-weight:800}
+
+/* 共通の部品 */
+.mascot{width:40px;height:40px;flex:none}
+svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* =========================================================
+   A：iOS純正風（色も字もiPhoneの標準に合わせる）
+   ========================================================= */
+.A{--bg:#F2F2F7;--card:#FFFFFF;--fg:#000;--sub:#6C6C70;--sep:rgba(60,60,67,.18);--tint:#248A3D;--blue:#007AFF;--fill:rgba(120,120,128,.16);
+  background:var(--bg);color:var(--fg);font:400 17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Hiragino Sans","Hiragino Kaku Gothic ProN",system-ui,sans-serif;letter-spacing:-.01em}
+.A.dark{--bg:#000;--card:#1C1C1E;--fg:#fff;--sub:#98989F;--sep:rgba(84,84,88,.6);--tint:#30D158;--blue:#0A84FF;--fill:rgba(120,120,128,.32)}
+.A .sb{background:var(--bg);color:var(--fg)}
+.A .nb{position:sticky;top:47px;z-index:15;height:44px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);font-weight:600}
+.A .nb .t{opacity:0;transition:opacity .2s}
+.A .nb.c .t{opacity:1}
+.A .nb.c{border-bottom:.5px solid var(--sep)}
+.A .nb .r{position:absolute;right:16px;color:var(--tint);display:flex}
+.A .nb .r svg{width:24px;height:24px}
+.A .lt{padding:0 16px 6px;font-size:34px;font-weight:700;letter-spacing:.01em;margin-top:-4px}
+.A .lt small{display:block;font-size:15px;font-weight:400;color:var(--sub);letter-spacing:0}
+.A .grp{margin:18px 16px 0;background:var(--card);border-radius:12px;overflow:hidden}
+.A .gh{margin:22px 32px 6px;font-size:13px;color:var(--sub);text-transform:uppercase}
+.A .st{display:flex;gap:12px;align-items:center;padding:12px 16px}
+.A .st b{font-size:17px;font-weight:600;display:block;color:var(--tint)}
+.A .st span{font-size:15px;color:var(--sub)}
+.A .pot{padding:16px}
+.A .pot .h{display:flex;align-items:baseline;gap:8px}
+.A .pot .h b{font-size:22px;font-weight:700}
+.A .pot .h span{margin-left:auto;color:var(--sub);font-size:15px}
+.A .pill{display:inline-block;margin-top:8px;background:color-mix(in srgb,var(--tint) 16%,transparent);color:var(--tint);font-weight:600;font-size:15px;padding:3px 12px;border-radius:999px}
+.A .big{display:flex;align-items:baseline;gap:6px;margin-top:14px}
+.A .big b{font:700 64px/1 -apple-system,"SF Pro Rounded",system-ui;font-feature-settings:"tnum";color:var(--blue)}
+.A .big small{font-size:24px;font-weight:600;color:var(--blue)}
+.A .big span{margin-left:auto;font-size:15px;color:var(--sub);text-align:right}
+.A .cap{position:relative;height:8px;border-radius:4px;background:var(--fill);margin:12px 0 6px}
+.A .cap i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--blue)}
+.A .cap u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--fg);border-radius:1px}
+.A .capt{display:flex;justify-content:space-between;font-size:13px;color:var(--sub)}
+.A .row{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 16px;position:relative}
+.A .row+.row::before{content:"";position:absolute;top:0;right:0;left:58px;border-top:.5px solid var(--sep)}
+.A .row .k{flex:none}
+.A .row .v{margin-left:auto;color:var(--sub);font-size:17px;text-align:right}
+.A .row .chev{color:#C4C4C7;font-size:20px;margin-left:2px}
+.A .sq{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;color:#fff;flex:none}
+.A .sq svg{width:18px;height:18px}
+.A .row.link .k{color:var(--tint)}
+.A .foot{margin:8px 32px 0;font-size:13px;color:var(--sub)}
+.A .tab{position:sticky;bottom:0;z-index:15;margin-top:30px;display:flex;padding:7px 0 28px;background:color-mix(in srgb,var(--card) 78%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);border-top:.5px solid var(--sep)}
+.A .tab span{flex:1;display:flex;flex-direction:column;align-items:center;font-size:10px;font-weight:500;color:#8E8E93;gap:2px}
+.A .tab span.on{color:var(--tint)}
+.A .tab svg{width:26px;height:26px}
+
+/* =========================================================
+   B：ミズミルの色と字のまま、iOSの作法（構造と動き）を取り入れる
+   ========================================================= */
+.B{--bg:#F4F0E6;--surface:#FFFFFF;--fg:#211D15;--muted:#5A5344;--line:#DAD2BF;--soil:#B4551F;--soil-bg:#F3E3D3;
+  --ok:#1F6B47;--ok-bg:#DDEEE3;--water:#1F6E9C;--water-bg:#DCEBF4;--warn:#7A4F00;--warn-bg:#FBEFD6;
+  --head:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;
+  background:var(--bg);color:var(--fg);font:500 17px/1.55 "Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;letter-spacing:.02em}
+.B .sb{background:var(--bg);color:var(--fg)}
+.B .nb{position:sticky;top:47px;z-index:15;height:44px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.B .nb .t{font:700 17px var(--head);letter-spacing:.08em;color:var(--ok);opacity:0;transition:opacity .2s}
+.B .nb.c .t{opacity:1}
+.B .nb.c{border-bottom:1px solid var(--line)}
+.B .nb .r{position:absolute;right:14px;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:4px}
+.B .nb .r svg{width:18px;height:18px;stroke:var(--ok)}
+.B .lt{padding:0 16px 4px;margin-top:-2px}
+.B .lt h1{margin:0;font:900 32px/1.2 var(--head);letter-spacing:.08em;color:var(--ok)}
+.B .lt div{font-size:14px;color:var(--muted);letter-spacing:.04em}
+.B .card{margin:12px 16px 0;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.B .st{display:flex;gap:10px;align-items:center;padding:10px 14px;border:2px solid var(--ok)}
+.B .st b{font:700 19px var(--head);letter-spacing:.06em;color:var(--ok)}
+.B .st span{display:block;font-size:14px;color:var(--muted)}
+.B .pot{padding:14px}
+.B .pot .h{display:flex;align-items:baseline;gap:8px}
+.B .pot .h b{font:900 22px var(--head);letter-spacing:.06em}
+.B .pot .h i{width:10px;height:10px;border-radius:50%;background:#C2416C;align-self:center}
+.B .pot .h span{margin-left:auto;font-size:14px;color:var(--muted);font-weight:700}
+.B .pill{display:inline-block;margin-top:8px;background:var(--ok);color:#fff;font-weight:700;font-size:15px;padding:3px 14px;border-radius:999px}
+.B .nx{margin-top:8px;font-size:15px}
+.B .nx b{color:var(--soil)}
+.B .road{position:relative;height:6px;border-radius:3px;background:#EDE6D6;margin:12px 0 4px}
+.B .road i{position:absolute;left:0;top:0;bottom:0;width:36%;border-radius:3px;background:var(--soil)}
+.B .road u{position:absolute;top:-4px;width:2px;height:14px;background:var(--soil)}
+.B .roadc{display:flex;justify-content:space-between;font-size:12px;color:var(--soil);letter-spacing:.04em}
+.B .wband{margin-top:12px;background:var(--water-bg);border-radius:6px;padding:10px 12px}
+.B .wband .t{display:flex;align-items:baseline}
+.B .wband .t span{font-weight:700;color:var(--water)}
+.B .wband .t b{margin-left:auto;font:900 44px/1 var(--head);color:var(--water);letter-spacing:0}
+.B .wband .t b small{font-size:18px}
+.B .bar{position:relative;height:10px;border-radius:5px;background:#fff;margin:10px 0 4px}
+.B .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--water)}
+.B .bar u{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--fg);border-radius:1px}
+.B .wband .c{font-size:14px;font-weight:700}
+.B .go{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:12px;min-height:44px;border:2px solid var(--ok);border-radius:8px;color:var(--ok);font-weight:700;font-size:16px}
+.B .gh{margin:20px 28px 6px;font-size:13px;color:var(--muted);letter-spacing:.06em;font-weight:700}
+.B .list{margin:0 16px;background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.B .row{display:flex;align-items:center;gap:10px;min-height:50px;padding:6px 14px;position:relative}
+.B .row+.row::before{content:"";position:absolute;top:0;right:0;left:46px;border-top:1px solid var(--line)}
+.B .row .ico{width:24px;height:24px;display:grid;place-items:center;flex:none}
+.B .row .ico svg{width:22px;height:22px}
+.B .row .k{flex:none;font-weight:700}
+.B .row .v{margin-left:auto;text-align:right;font-size:15.5px;color:var(--muted);line-height:1.35}
+.B .row .v b{color:var(--fg);font-weight:700}
+.B .row .chev{color:var(--line);font-size:22px;line-height:1}
+.B .row:active{background:#EFE9DC}
+.B .foot{margin:8px 28px 0;font-size:13px;color:var(--muted);letter-spacing:.04em}
+.B .tab{position:sticky;bottom:0;z-index:15;margin-top:30px;display:flex;padding:6px 0 28px;background:color-mix(in srgb,#fff 80%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border-top:1px solid var(--line)}
+.B .tab span{flex:1;display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:700;color:var(--muted);gap:1px}
+.B .tab span.on{color:var(--ok)}
+.B .tab svg{width:26px;height:26px}
+/* 鉢の詳細を「下から出るシート」で開く例 */
+.B.sheet{position:absolute;left:0;right:0;bottom:0;z-index:30;height:78%;background:var(--bg);border-radius:14px 14px 0 0;border-top:1px solid var(--line);transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1);padding:8px 16px 30px;overflow:auto}
+.B.sheet.on{transform:none}
+.B.sheet .grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.B.sheet h3{margin:0;font:900 22px var(--head);letter-spacing:.06em}
+.B.dim{position:absolute;inset:0;z-index:25;background:rgba(33,29,21,.35);opacity:0;pointer-events:none;transition:opacity .3s}
+.B.dim.on{opacity:1;pointer-events:auto}
+.B .seg{display:flex;background:#E9E2D2;border-radius:8px;padding:2px;margin:12px 0}
+.B .seg span{flex:1;text-align:center;padding:6px 0;font-size:14px;font-weight:700;color:var(--muted);border-radius:6px}
+.B .seg span.on{background:#fff;color:var(--fg)}
+
+/* =========================================================
+   C：計器（メーター）ダッシュボード・ダーク
+   ========================================================= */
+.C{--bg:#0E1511;--card:#17211B;--fg:#EEF3EF;--sub:#9AA89F;--line:#26332B;--ok:#4FD38A;--water:#4BB3F0;--soil:#E08A4F;--warn:#F2C14E;
+  background:var(--bg);color:var(--fg);font:500 16px/1.5 -apple-system,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+.C.light{--bg:#F1F4F1;--card:#fff;--fg:#16201A;--sub:#5B6A60;--line:#DCE3DD;--ok:#1F8A50;--water:#1F6E9C;--soil:#B4551F}
+.C .sb{background:var(--bg);color:var(--fg)}
+.C .hd{display:flex;align-items:center;padding:6px 18px 4px}
+.C .hd b{font-size:22px;font-weight:800;letter-spacing:.06em}
+.C .hd span{margin-left:auto;font-size:13px;color:var(--sub);display:flex;align-items:center;gap:6px}
+.C .hd span i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 25%,transparent)}
+.C .card{margin:12px 16px 0;background:var(--card);border-radius:18px;padding:16px;border:1px solid var(--line)}
+.C .gauge{display:flex;align-items:center;gap:16px}
+.C .gauge svg{width:150px;height:150px;flex:none}
+.C .gauge .t b{display:block;font-size:22px;font-weight:800}
+.C .gauge .t span{font-size:14px;color:var(--sub)}
+.C .gauge .t em{display:inline-block;margin-top:8px;font-style:normal;font-size:13px;font-weight:700;color:var(--bg);background:var(--ok);padding:2px 10px;border-radius:999px}
+.C .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 16px 0}
+.C .tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;min-height:110px;position:relative;overflow:hidden}
+.C .tile .k{font-size:13px;color:var(--sub);font-weight:600}
+.C .tile .n{font-size:28px;font-weight:800;line-height:1.15;margin-top:4px;font-feature-settings:"tnum"}
+.C .tile .n small{font-size:14px;font-weight:600;color:var(--sub);margin-left:2px}
+.C .tile .s{font-size:12.5px;color:var(--sub)}
+.C .tank{position:absolute;right:12px;top:14px;bottom:14px;width:22px;border-radius:6px;border:2px solid var(--water);overflow:hidden}
+.C .tank i{position:absolute;left:0;right:0;bottom:0;height:85%;background:color-mix(in srgb,var(--water) 70%,transparent)}
+.C .spark{position:absolute;left:0;right:0;bottom:0;height:40px;opacity:.9}
+.C .grow{display:flex;align-items:center;gap:10px}
+.C .grow .bar{flex:1;height:8px;border-radius:4px;background:var(--line);position:relative}
+.C .grow .bar i{position:absolute;left:0;top:0;bottom:0;width:36%;border-radius:4px;background:var(--soil)}
+.C .tab{position:sticky;bottom:0;z-index:15;margin-top:24px;display:flex;padding:8px 0 28px;background:color-mix(in srgb,var(--bg) 85%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--line)}
+.C .tab span{flex:1;display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:600;color:var(--sub);gap:2px}
+.C .tab span.on{color:var(--ok)}
+.C .tab svg{width:26px;height:26px}
+</style>
+</head>
+<body>
+
+<div class="pick" role="group" aria-label="案の切り替え">
+  <b>見比べ：</b>
+  <button type="button" data-p="A">A iOS純正風</button>
+  <button type="button" data-p="B" aria-pressed="true">B ミズミル色＋iOSの作法</button>
+  <button type="button" data-p="C">C 計器ダッシュボード</button>
+  <button type="button" class="dk" id="dk">ダーク/ライト</button>
+</div>
+
+<div class="wrap">
+
+<!-- ================= A ================= -->
+<div class="col" data-col="A">
+  <h2>A：iOS純正風</h2>
+  <p class="lead">色・字・角丸をiPhoneの「設定」アプリと同じ作法にそろえる。大見出し・まとめた一覧・すりガラスの下タブ・ダークモード。</p>
+  <div class="phone"><div class="screen A" id="scrA">
+    <div class="sb"><span>10:30</span><i>●●● ▮</i></div>
+    <div class="nb" data-lt="ltA"><span class="t">ホーム</span><span class="r"><svg class="ic" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg></span></div>
+    <div class="lt" id="ltA">ホーム<small>ミズミル・6分前に更新</small></div>
+
+    <div class="grp"><div class="st">MASCOT_SMILE<div><b>順調</b><span>土の水分は足りています。今日も放っておいて大丈夫です。</span></div></div></div>
+
+    <div class="gh">鉢</div>
+    <div class="grp pot">
+      <div class="h"><b>ラディッシュ</b><span>鉢1・19日目</span></div>
+      <span class="pill">間引きの時期です</span>
+      <div class="big"><b>82</b><small>%</small><span>土の水分<br>開始ラインまで あと12%</span></div>
+      <div class="cap"><i style="width:82%"></i><u style="left:70%"></u></div>
+      <div class="capt"><span>0%</span><span>開始ライン 70%</span><span>100%</span></div>
+    </div>
+    <div class="grp"><div class="row link"><span class="k">育ち方と作業の目安</span><span class="v"></span><span class="chev">›</span></div></div>
+
+    <div class="gh">今日のこと</div>
+    <div class="grp">
+      <div class="row"><span class="sq" style="background:#007AFF"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3C9 7 6 10 6 14a6 6 0 0 0 12 0c0-4-3-7-6-11z"/></svg></span><span class="k">水タンク</span><span class="v">1,702mL・あと約12日</span><span class="chev">›</span></div>
+      <div class="row"><span class="sq" style="background:#34C759"><svg class="ic" viewBox="0 0 24 24"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="8"/></svg></span><span class="k">次の水やり</span><span class="v">今日16時〜</span><span class="chev">›</span></div>
+      <div class="row"><span class="sq" style="background:#FF9500"><svg class="ic" viewBox="0 0 24 24"><path d="M10 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0z"/></svg></span><span class="k">気温</span><span class="v">9.4℃</span></div>
+      <div class="row"><span class="sq" style="background:#8E8E93"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/></svg></span><span class="k">装置</span><span class="v">正常・6分前</span><span class="chev">›</span></div>
+    </div>
+    <div class="foot">水やりは自動のみです（6〜9時・16〜18時）。</div>
+    <div class="grp" style="margin-top:14px"><div class="row link"><span class="k">タンクに水を足した</span></div></div>
+
+    <div class="tab">
+      <span class="on"><svg class="ic" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>ホーム</span>
+      <span><svg class="ic" viewBox="0 0 24 24"><path d="M4 20V4"/><path d="M4 20h16"/><path d="M8 16l4-5 3 3 5-6"/></svg>記録</span>
+      <span><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>設定</span>
+    </div>
+  </div></div>
+</div>
+
+<!-- ================= B ================= -->
+<div class="col on" data-col="B">
+  <h2>B：ミズミル色のまま＋iOSの作法（おすすめ）</h2>
+  <p class="lead">12/8に決めた色・字・角丸・影なしはそのまま。大見出しが縮む上部、まとめた一覧、すりガラスの下タブ、下から出るシートなど「動きと形」だけiPhoneに寄せる。</p>
+  <div class="phone"><div class="screen B" id="scrB">
+    <div class="sb"><span>10:30</span><i>●●● ▮</i></div>
+    <div class="nb" data-lt="ltB"><span class="t">ミズミル</span><span class="r">6分前 <svg class="ic" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg></span></div>
+    <div class="lt" id="ltB"><h1>ミズミル</h1><div>12/7（日）10:30 更新・下に引っぱると最新に</div></div>
+
+    <div class="card st">MASCOT_SMILE<div><b>順調</b><span>土の水分は足りています。今日も放っておいて大丈夫です。</span></div></div>
+
+    <div class="card pot">
+      <div class="h"><i></i><b>ラディッシュ</b><span>鉢1・19日目</span></div>
+      <span class="pill">間引きの時期です</span>
+      <div class="nx">次の節目：<b>収穫まで あと約32日（1/8ごろ）</b></div>
+      <div class="road"><i></i><u style="left:0"></u><u style="left:30%"></u><u style="right:0"></u></div>
+      <div class="roadc"><span>種まき</span><span style="margin-right:auto;margin-left:18%">間引き</span><span>収穫（50日〜）</span></div>
+      <div class="wband">
+        <div class="t"><span>土の水分</span><b>82<small>%</small></b></div>
+        <div class="bar"><i style="width:82%"></i><u style="left:70%"></u></div>
+        <div class="c">開始ラインまで あと12%<span style="float:right;font-weight:500;color:var(--muted);font-size:13px">▲ 開始ライン 70%</span></div>
+      </div>
+      <div class="go" id="openB">育ち方と作業の目安を見る ›</div>
+    </div>
+
+    <div class="gh">今日のこと</div>
+    <div class="list">
+      <div class="row"><span class="ico" style="color:var(--water)"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3C9 7 6 10 6 14a6 6 0 0 0 12 0c0-4-3-7-6-11z"/></svg></span><span class="k">水タンク</span><span class="v"><b>1,702mL</b><br>あと約12日</span><span class="chev">›</span></div>
+      <div class="row"><span class="ico" style="color:var(--ok)"><svg class="ic" viewBox="0 0 24 24"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="8"/></svg></span><span class="k">次の水やり</span><span class="v"><b>今日16時〜</b><br>今日はまだ0mL</span></div>
+      <div class="row"><span class="ico" style="color:var(--muted)"><svg class="ic" viewBox="0 0 24 24"><path d="M10 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0z"/></svg></span><span class="k">気温</span><span class="v"><b>9.4℃</b></span></div>
+      <div class="row"><span class="ico" style="color:var(--ok)"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/></svg></span><span class="k">装置</span><span class="v"><b>正常</b><br>センサー2本とも</span><span class="chev">›</span></div>
+    </div>
+    <div class="foot">水やりは自動のみです（6〜9時・16〜18時）。</div>
+    <div class="list" style="margin-top:14px"><div class="row" style="justify-content:center;color:var(--ok);font-weight:700">タンクに水を足した</div></div>
+
+    <div class="tab">
+      <span class="on"><svg class="ic" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>ホーム</span>
+      <span><svg class="ic" viewBox="0 0 24 24"><path d="M4 20V4"/><path d="M4 20h16"/><path d="M8 16l4-5 3 3 5-6"/></svg>記録</span>
+      <span><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>設定</span>
+    </div>
+  </div>
+  <div class="B dim" id="dimB"></div>
+  <div class="B sheet" id="sheetB">
+    <div class="grab"></div>
+    <h3>ラディッシュ（鉢1）</h3>
+    <div style="font-size:14px;color:var(--muted)">野菜に合わせて自動・種まきから19日目</div>
+    <div class="seg"><span class="on">育ち方</span><span>土の湿り</span><span>水やり</span></div>
+    <div class="card" style="margin:0;padding:12px 14px">
+      <b style="font-family:var(--head);font-size:18px">間引き</b> <span class="pill" style="margin:0 0 0 6px;font-size:13px">時期です</span>
+      <p style="margin:8px 0 4px">本葉が2〜4枚になったら、1か所1本に（元気な株を残し、ほかは根元から抜く）</p>
+      <div style="font-size:13px;color:var(--muted)">12/1ごろから・出典：JAしまね・甲州市</div>
+    </div>
+    <div class="foot" style="margin:12px 4px">下に引っぱると閉じます（見本では外側を押すと閉じます）</div>
+  </div>
+  </div>
+</div>
+
+<!-- ================= C ================= -->
+<div class="col" data-col="C">
+  <h2>C：計器（メーター）ダッシュボード</h2>
+  <p class="lead">暗い背景に丸いメーターと小さなパネルを並べる「計器盤」型。遠くから見ても一目で分かり、発表のスクリーンで映える。</p>
+  <div class="phone"><div class="screen C" id="scrC">
+    <div class="sb"><span>10:30</span><i>●●● ▮</i></div>
+    <div class="hd"><b>MIZUMIRU</b><span><i></i>順調・6分前</span></div>
+
+    <div class="card">
+      <div class="gauge">
+        <svg viewBox="0 0 160 160" aria-label="土の水分 82%">
+          <circle cx="80" cy="80" r="66" fill="none" stroke="var(--line)" stroke-width="14" stroke-dasharray="311 415" transform="rotate(135 80 80)" stroke-linecap="round"/>
+          <circle cx="80" cy="80" r="66" fill="none" stroke="var(--water)" stroke-width="14" stroke-dasharray="255 415" transform="rotate(135 80 80)" stroke-linecap="round"/>
+          <line x1="80" y1="6" x2="80" y2="26" stroke="var(--fg)" stroke-width="3" stroke-linecap="round" transform="rotate(54 80 80)"/>
+          <text x="80" y="84" text-anchor="middle" font-size="42" font-weight="800" fill="var(--fg)">82<tspan font-size="18" fill="var(--sub)">%</tspan></text>
+          <text x="80" y="108" text-anchor="middle" font-size="12" fill="var(--sub)">土の水分</text>
+          <text x="80" y="150" text-anchor="middle" font-size="11" fill="var(--sub)">▲ 開始ライン70%</text>
+        </svg>
+        <div class="t"><b>ラディッシュ</b><span>鉢1・19日目</span><br><span>開始ラインまで あと12%</span><br><em>間引きの時期です</em></div>
+      </div>
+      <div class="grow" style="margin-top:12px"><span style="font-size:12px;color:var(--sub)">種まき</span><div class="bar"><i></i></div><span style="font-size:12px;color:var(--soil)">収穫まで約32日</span></div>
+    </div>
+
+    <div class="grid">
+      <div class="tile"><div class="k">水タンク</div><div class="n">85<small>%</small></div><div class="s">1,702mL<br>あと約12日</div><div class="tank"><i></i></div></div>
+      <div class="tile"><div class="k">次の水やり</div><div class="n">16<small>時〜</small></div><div class="s">今日はまだ0mL</div></div>
+      <div class="tile"><div class="k">気温</div><div class="n">9.4<small>℃</small></div>
+        <svg class="spark" viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M0 30 L15 26 L30 28 L45 20 L60 14 L75 18 L90 12 L100 15" fill="none" stroke="var(--soil)" stroke-width="2"/></svg></div>
+      <div class="tile"><div class="k">装置</div><div class="n" style="color:var(--ok)">正常</div><div class="s">センサー2本とも<br>6分前に連絡</div></div>
+    </div>
+    <div style="margin:12px 20px 0;font-size:13px;color:var(--sub)">水やりは自動のみです（6〜9時・16〜18時）</div>
+
+    <div class="tab">
+      <span class="on"><svg class="ic" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>ホーム</span>
+      <span><svg class="ic" viewBox="0 0 24 24"><path d="M4 20V4"/><path d="M4 20h16"/><path d="M8 16l4-5 3 3 5-6"/></svg>記録</span>
+      <span><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>設定</span>
+    </div>
+  </div></div>
+</div>
+
+</div>
+
+<div class="notes">
+  <table>
+    <tr><th></th><th>A iOS純正風</th><th>B ミズミル色＋iOSの作法</th><th>C 計器ダッシュボード</th></tr>
+    <tr><td>12/8の決め事</td><td>色・字・角丸を変える（背景#F2F2F7、標準の字、角丸12px）</td><td class="rec">全部そのまま（#F4F0E6、Zen Kaku、8px、影なし）</td><td>ほぼ全部変える（暗い背景・丸いメーター）</td></tr>
+    <tr><td>見た目の印象</td><td>本物のiPhoneアプリに近い／その分「よくある見た目」</td><td>アプリらしさと「ミズミルらしさ」の両方</td><td>派手で目立つ。家庭菜園らしさは弱い</td></tr>
+    <tr><td>手間（目安）</td><td>1〜1.5日</td><td class="rec">約1日（ほぼ style.css ＋ 少しのJS）</td><td>2〜3日（メーターの絵、全画面の色の見直し）</td></tr>
+    <tr><td>発表でのウケ</td><td>「アプリっぽい」とは言われる</td><td>「アプリっぽい＋作り込んでいる」と伝わる</td><td>スクリーン映え最大</td></tr>
+  </table>
+</div>
+
+<script>
+// マスコット（アプリBの水滴と同じ絵）
+var M='<svg class="mascot" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4 v12" stroke="#3C9A3A" stroke-width="4" stroke-linecap="round"/><path d="M50 9 C42 0 32 3 31 9 C38 13 46 12 50 9z M50 9 C58 0 68 3 69 9 C62 13 54 12 50 9z" fill="#4CAF50"/><path d="M50 15 C40 30 20 48 20 66 A30 30 0 0 0 80 66 C80 48 60 30 50 15z" fill="#2F8FE0"/><path d="M33 52 C34 44 39 38 43 35" stroke="#8CC8F5" stroke-width="5" stroke-linecap="round" fill="none" opacity=".8"/><g fill="#17201B" stroke="#17201B" stroke-linecap="round"><circle cx="40" cy="63" r="3.6"/><circle cx="60" cy="63" r="3.6"/><path d="M42 72 Q50 80 58 72" fill="none" stroke-width="3.2"/></g></svg>';
+document.body.innerHTML=document.body.innerHTML.split('MASCOT_SMILE').join(M);
+
+// 大見出しが隠れたら上の帯に小さく出す（iPhoneの「大きいタイトル」の動き）
+document.querySelectorAll('.nb').forEach(function(nb){
+  var sc=nb.closest('.screen'), lt=document.getElementById(nb.dataset.lt);
+  sc.addEventListener('scroll',function(){ nb.classList.toggle('c', sc.scrollTop > lt.offsetTop + lt.offsetHeight - 90); });
+});
+// 案の切り替え（スマホでは1案ずつ表示）
+var btns=document.querySelectorAll('.pick [data-p]');
+btns.forEach(function(b){ b.onclick=function(){
+  btns.forEach(function(x){x.setAttribute('aria-pressed', x===b)});
+  document.querySelectorAll('.col').forEach(function(c){c.classList.toggle('on', c.dataset.col===b.dataset.p)});
+  location.hash=b.dataset.p;
+  var col=document.querySelector('[data-col="'+b.dataset.p+'"]'); if (innerWidth>520) col.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
+};});
+var h=(location.hash||'').slice(1); if(h){var t=document.querySelector('.pick [data-p="'+h+'"]'); if(t) t.click();}
+// ダーク/ライト（A と C）
+document.getElementById('dk').onclick=function(){
+  document.getElementById('scrA').classList.toggle('dark');
+  document.getElementById('scrC').classList.toggle('light');
+};
+// B：詳細を下から出るシートで開く
+var sh=document.getElementById('sheetB'), dm=document.getElementById('dimB');
+document.getElementById('openB').onclick=function(){sh.classList.add('on');dm.classList.add('on')};
+dm.onclick=function(){sh.classList.remove('on');dm.classList.remove('on')};
+</script>
+</body>
+</html>
