@@ -6,9 +6,9 @@
 <title>ミズミル デザイン確認</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ミズミル">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="theme-color" content="#0E1511">
-<script>try{if(localStorage.getItem("mz_theme")==="light"){document.documentElement.setAttribute("data-theme","light");document.querySelector('meta[name="theme-color"]').setAttribute("content","#F1F4F1");}}catch(e){}</script>
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F1F4F1">
+<script>try{if(localStorage.getItem("mz_theme")==="dark"){document.documentElement.setAttribute("data-theme","dark");document.querySelector('meta[name="theme-color"]').setAttribute("content","#0E1511");}}catch(e){}</script>
 <style>
 /* style.css  ミズミル アプリB
  * 色の役割は固定（UI仕様メモ 2）：緑＝正常・主要操作／青＝水まわり／黄＝注意／赤＝異常。
@@ -358,24 +358,11 @@ details.note[open] summary::after { transform: rotate(90deg); }
 
 /* =====================================================================
    12/15 C 計器（メーター）ダッシュボード（大木さんが3案から選択）
-   暗い背景＋丸いメーター＋パネル。12/8 のトークン（明るい生成り色・Zen Kaku・角丸8px）はここで上書きする。
+   丸いメーター＋パネル。標準は明るい色、設定で暗い色にも切り替えられる（12/17 明るいを標準に変更）。12/8 のトークン（明るい生成り色・Zen Kaku・角丸8px）はここで上書きする。
    色の役割は変えない：緑＝正常・主要操作／青＝水まわり／黄＝注意／赤＝異常／土色＝成長まわり。
-   暗い背景でも読めるよう、どの色も明るめにしてある。設定の「画面の色」で明るい版にも切り替えられる。
+   暗い版では、暗い背景でも読めるようどの色も明るめにしてある。
    ===================================================================== */
-:root {
-  --bg: #0E1511; --surface: #17211B; --fg: #EEF3EF; --muted: #A3B1A8; --line: #2A382F; --track: #26332B;
-  --soil: #E59A62; --soil-bg: rgba(229,154,98,.15);
-  --ok: #4FD38A; --ok-bg: rgba(79,211,138,.15); --on-ok: #0B1A11;
-  --water: #5BBDF5; --water-bg: rgba(91,189,245,.14);
-  --warn: #F4C95D; --warn-bg: rgba(244,201,93,.13); --warn-line: #F4C95D;
-  --crit: #FF7A6E; --crit-bg: rgba(255,122,110,.15);
-  --radish: #F06A97; --spinach: #4CC3D6;
-  --radius: 18px; --radius-in: 12px;
-  --font-head: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", system-ui, sans-serif;
-  --font: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif;
-  color-scheme: dark;
-}
-:root[data-theme="light"] {
+:root {  /* 標準は明るい色（12/17 大木さん「黒だと見づらい」） */
   --bg: #F1F4F1; --surface: #FFFFFF; --fg: #16201A; --muted: #56655B; --line: #DCE3DD; --track: #E3E9E4;
   --soil: #B4551F; --soil-bg: #F3E3D3;
   --ok: #1F7A4A; --ok-bg: #DDEEE3; --on-ok: #FFFFFF;
@@ -384,6 +371,19 @@ details.note[open] summary::after { transform: rotate(90deg); }
   --crit: #B3261E; --crit-bg: #FBE4E1;
   --radish: #C2416C; --spinach: #1F7A8C;
   color-scheme: light;
+  --radius: 18px; --radius-in: 12px;
+  --font-head: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", system-ui, sans-serif;
+  --font: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif;
+}
+:root[data-theme="dark"] {  /* 設定で「暗い」を選んだとき */
+  --bg: #0E1511; --surface: #17211B; --fg: #EEF3EF; --muted: #A3B1A8; --line: #2A382F; --track: #26332B;
+  --soil: #E59A62; --soil-bg: rgba(229,154,98,.15);
+  --ok: #4FD38A; --ok-bg: rgba(79,211,138,.15); --on-ok: #0B1A11;
+  --water: #5BBDF5; --water-bg: rgba(91,189,245,.14);
+  --warn: #F4C95D; --warn-bg: rgba(244,201,93,.13); --warn-line: #F4C95D;
+  --crit: #FF7A6E; --crit-bg: rgba(255,122,110,.15);
+  --radish: #F06A97; --spinach: #4CC3D6;
+  color-scheme: dark;
 }
 body { background: var(--bg); color: var(--fg); letter-spacing: .01em; }
 
@@ -3919,11 +3919,11 @@ window.MZPush = (function () {
     h += '<section class="card stack"><h3>水タンクの容量</h3><form id="capForm" class="stack" novalidate><label class="f" id="capField">容量（mL）<input id="capIn" type="number" inputmode="numeric" min="100" max="50000" step="100" value="' + esc(t.cap_ml || 2000) + '"></label>' +
       '<div class="ferr" id="capErr" role="alert"></div><button class="btn primary" type="submit" id="capGo">容量を保存する</button><div id="capArea"></div></form>' +
       '<div class="sub small">残りの量は「容量 − 水を足してから装置が出した水の合計」で計算した<b>推定</b>です。ポンプの流量の誤差で、実際とずれることがあります。</div></section>';
-    const th = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+    const th = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
     h += '<section class="card stack"><h3>画面の色</h3><div class="seg" role="group" aria-label="画面の色">' +
-      '<button type="button" data-act="theme" data-v="dark" aria-pressed="' + (th === "dark") + '">暗い（標準）</button>' +
-      '<button type="button" data-act="theme" data-v="light" aria-pressed="' + (th === "light") + '">明るい</button></div>' +
-      '<div class="sub small">明るい場所や日なたでは「明るい」が見やすいです。このスマホに保存されます。</div></section>';
+      '<button type="button" data-act="theme" data-v="light" aria-pressed="' + (th === "light") + '">明るい（標準）</button>' +
+      '<button type="button" data-act="theme" data-v="dark" aria-pressed="' + (th === "dark") + '">暗い</button></div>' +
+      '<div class="sub small">夜に見るときは「暗い」がまぶしくありません。このスマホに保存されます。</div></section>';
     h += '<section class="card stack" id="pushCard"><h3>通知</h3><div id="pushBody" class="sub">確認しています…</div><div id="pushArea"></div></section>';
     h += '<section class="card stack"><h3>安全のための上限</h3><div>' + esc(LIMITS) + "。</div>" +
       '<div class="sub small">装置の中で決めてあり、アプリからは変えられません。水やりは自動のみです。</div>' +
@@ -4062,12 +4062,12 @@ window.MZPush = (function () {
   }
   window.addEventListener("mzpush-ready", () => { if (S.view === "set") paintPush(); });
 
-  /** 画面の色（暗い＝標準／明るい）。index.html の先頭でも同じ値を読み、開いた瞬間のちらつきを防ぐ */
+  /** 画面の色（明るい＝標準／暗い）。index.html の先頭でも同じ値を読み、開いた瞬間のちらつきを防ぐ */
   function setTheme(v) {
-    const light = v === "light";
-    if (light) document.documentElement.setAttribute("data-theme", "light"); else document.documentElement.removeAttribute("data-theme");
-    try { localStorage.setItem("mz_theme", light ? "light" : "dark"); } catch (e) { /* 保存できなくても表示は切り替える */ }
-    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", light ? "#F1F4F1" : "#0E1511");
+    const dark = v === "dark";
+    if (dark) document.documentElement.setAttribute("data-theme", "dark"); else document.documentElement.removeAttribute("data-theme");
+    try { localStorage.setItem("mz_theme", dark ? "dark" : "light"); } catch (e) { /* 保存できなくても表示は切り替える */ }
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", dark ? "#0E1511" : "#F1F4F1");
   }
 
   // ---------------- 操作 ----------------

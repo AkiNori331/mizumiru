@@ -553,11 +553,11 @@
     h += '<section class="card stack"><h3>水タンクの容量</h3><form id="capForm" class="stack" novalidate><label class="f" id="capField">容量（mL）<input id="capIn" type="number" inputmode="numeric" min="100" max="50000" step="100" value="' + esc(t.cap_ml || 2000) + '"></label>' +
       '<div class="ferr" id="capErr" role="alert"></div><button class="btn primary" type="submit" id="capGo">容量を保存する</button><div id="capArea"></div></form>' +
       '<div class="sub small">残りの量は「容量 − 水を足してから装置が出した水の合計」で計算した<b>推定</b>です。ポンプの流量の誤差で、実際とずれることがあります。</div></section>';
-    const th = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+    const th = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
     h += '<section class="card stack"><h3>画面の色</h3><div class="seg" role="group" aria-label="画面の色">' +
-      '<button type="button" data-act="theme" data-v="dark" aria-pressed="' + (th === "dark") + '">暗い（標準）</button>' +
-      '<button type="button" data-act="theme" data-v="light" aria-pressed="' + (th === "light") + '">明るい</button></div>' +
-      '<div class="sub small">明るい場所や日なたでは「明るい」が見やすいです。このスマホに保存されます。</div></section>';
+      '<button type="button" data-act="theme" data-v="light" aria-pressed="' + (th === "light") + '">明るい（標準）</button>' +
+      '<button type="button" data-act="theme" data-v="dark" aria-pressed="' + (th === "dark") + '">暗い</button></div>' +
+      '<div class="sub small">夜に見るときは「暗い」がまぶしくありません。このスマホに保存されます。</div></section>';
     h += '<section class="card stack" id="pushCard"><h3>通知</h3><div id="pushBody" class="sub">確認しています…</div><div id="pushArea"></div></section>';
     h += '<section class="card stack"><h3>安全のための上限</h3><div>' + esc(LIMITS) + "。</div>" +
       '<div class="sub small">装置の中で決めてあり、アプリからは変えられません。水やりは自動のみです。</div>' +
@@ -696,12 +696,12 @@
   }
   window.addEventListener("mzpush-ready", () => { if (S.view === "set") paintPush(); });
 
-  /** 画面の色（暗い＝標準／明るい）。index.html の先頭でも同じ値を読み、開いた瞬間のちらつきを防ぐ */
+  /** 画面の色（明るい＝標準／暗い）。index.html の先頭でも同じ値を読み、開いた瞬間のちらつきを防ぐ */
   function setTheme(v) {
-    const light = v === "light";
-    if (light) document.documentElement.setAttribute("data-theme", "light"); else document.documentElement.removeAttribute("data-theme");
-    try { localStorage.setItem("mz_theme", light ? "light" : "dark"); } catch (e) { /* 保存できなくても表示は切り替える */ }
-    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", light ? "#F1F4F1" : "#0E1511");
+    const dark = v === "dark";
+    if (dark) document.documentElement.setAttribute("data-theme", "dark"); else document.documentElement.removeAttribute("data-theme");
+    try { localStorage.setItem("mz_theme", dark ? "dark" : "light"); } catch (e) { /* 保存できなくても表示は切り替える */ }
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", dark ? "#0E1511" : "#F1F4F1");
   }
 
   // ---------------- 操作 ----------------
